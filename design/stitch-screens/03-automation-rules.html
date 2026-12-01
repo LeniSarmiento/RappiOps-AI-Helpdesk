@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><title>RappiOps Helpdesk</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-fixed":"#001d32","error-container":"#ffdad6","tertiary":"#006195","surface-dim":"#dcd9dd","primary-fixed-dim":"#ffb4a4","surface-container":"#f0edf1","primary":"#b41f00","tertiary-fixed":"#cde5ff","on-background":"#1b1b1e","primary-container":"#df2d06","tertiary-container":"#007abb","on-secondary-container":"#5e6572","surface-container-low":"#f6f2f7","outline-variant":"#e6bdb5","on-tertiary-fixed-variant":"#004a75","on-primary":"#ffffff","on-secondary-fixed":"#151c27","secondary-fixed":"#dce2f3","on-secondary":"#ffffff","tertiary-fixed-dim":"#95ccff","background":"#fbf8fc","inverse-primary":"#ffb4a4","surface-bright":"#fbf8fc","on-tertiary-container":"#fdfcff","surface-tint":"#b82000","inverse-on-surface":"#f3f0f4","on-primary-fixed":"#3e0500","secondary":"#585f6c","on-secondary-fixed-variant":"#404754","surface-variant":"#e4e1e6","on-error-container":"#93000a","outline":"#916f68","secondary-container":"#dce2f3","surface-container-highest":"#e4e1e6","surface-container-high":"#eae7eb","on-error":"#ffffff","on-primary-container":"#fffbff","inverse-surface":"#303033","on-primary-fixed-variant":"#8d1600","surface":"#fbf8fc","error":"#ba1a1a","primary-fixed":"#ffdad3","on-surface-variant":"#5d4039","on-surface":"#1b1b1e","on-tertiary":"#ffffff","surface-container-lowest":"#ffffff","secondary-fixed-dim":"#c0c7d6"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1rem","space-md":"1rem","space-xs":"0.25rem","space-sm":"0.5rem","margin":"1.5rem","space-lg":"1.5rem","space-xl":"2rem"},"fontFamily":{"label-sm":["Inter"],"body-lg":["Inter"],"headline-sm":["Plus Jakarta Sans"],"label-md":["Inter"],"title-md":["Inter"],"headline-lg":["Plus Jakarta Sans"],"body-sm":["Inter"],"headline-md":["Plus Jakarta Sans"],"label-lg":["Inter"],"title-lg":["Inter"],"body-md":["Inter"],"headline-lg-mobile":["Plus Jakarta Sans"]},"fontSize":{"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"600"}],"body-lg":["15px",{"lineHeight":"24px","fontWeight":"400"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","fontWeight":"500"}],"title-md":["14px",{"lineHeight":"20px","fontWeight":"600"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-sm":["13px",{"lineHeight":"18px","fontWeight":"400"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"label-lg":["13px",{"lineHeight":"18px","fontWeight":"500"}],"title-lg":["16px",{"lineHeight":"24px","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-lg-mobile":["24px",{"lineHeight":"32px","letterSpacing":"-0.02em","fontWeight":"700"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface"><aside class="fixed left-0 top-0 h-full w-60 bg-surface-container-lowest border-r border-surface-variant z-50 flex flex-col justify-between py-space-lg"><div class="px-space-md"><div class="flex items-center gap-space-sm px-space-sm mb-space-xl"><div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-title-lg">support_agent</span></div><span class="font-title-lg text-title-lg text-on-surface tracking-tight">RappiOps Helpdesk</span></div><nav class="flex flex-col gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-bold"><a class="flex items-center justify-between px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="dashboard" href="#"><span class="material-symbols-outlined text-title-lg">dashboard</span><span>Dashboard</span></a><a class="flex items-center justify-between px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="tickets-inbox" href="#"><span class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-title-lg">inbox</span><span>Tickets Inbox</span></span><span class="px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">12</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="submit-and-webhook" href="#"><span class="material-symbols-outlined text-title-lg">webhook</span><span>Submit &amp; Webhook</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary-container font-bold transition-colors" data-path="automations" href="#"><span class="material-symbols-outlined text-title-lg">bolt</span><span>Automations</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="system-logs" href="#"><span class="material-symbols-outlined text-title-lg">terminal</span><span>System Logs</span></a></nav></div><div class="px-space-md"><div class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container-low"><div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-md text-label-md">CM</div><div class="flex flex-col min-w-0"><span class="font-title-md text-title-md text-on-surface truncate">Carlos Méndez</span><span class="font-label-sm text-label-sm text-on-surface-variant">Ops Admin</span></div></div></div></aside><div class="pl-60"><header class="fixed top-0 left-60 right-0 h-16 bg-surface-container-lowest border-b border-surface-variant z-40 px-space-lg flex items-center justify-between gap-space-md"><div class="flex-1 max-w-md relative"><span class="material-symbols-outlined text-on-surface-variant absolute left-space-sm top-1/2 -translate-y-1/2 text-title-lg">search</span><input class="w-full pl-9 pr-space-md py-space-xs bg-surface-container-low rounded-lg border border-surface-variant font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary" placeholder="Search tickets, IDs, or merchants..." type="text"/></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-full bg-surface-container-low border border-surface-variant font-label-md text-label-md text-on-surface"><span class="w-2 h-2 rounded-full bg-tertiary-container"></span><span>Workers: Online</span></div><button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary font-label-lg text-label-lg transition-colors" type="button"><span class="material-symbols-outlined text-title-md">add</span><span>New Ticket</span></button><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrA0Epic2R-XsG5kIgyzPKilEeXU82K53M1K0oOOkHlFYwa2m5Z0mfxpiItTTfLD20U_iGbetZcz9WvYqIIfqawCVt0kG59KzibvfnETZr06DdRWstWMmkMr7gjVTeD-LQ5wyE_8g98VsxMvQ7NIRMvVuWFiwDGKxXDT1C2e5fOYLv4YDgiH6FHRu2HYj9ESYyD9_7aMb1mb47XPxk6IJzC0JIJOSvrV3R9GYEyFNIZNCV5THm4KdWoTHgU"/></div></header><main class="relative pt-16 bg-surface min-h-screen w-full px-space-lg"><div class="flex flex-col w-full pb-space-xl">
+<!-- Top Navigation & Page Header -->
+<section class="flex flex-col gap-space-sm mb-space-lg">
+<!-- Breadcrumb -->
+<nav aria-label="Breadcrumb" class="flex items-center gap-space-xs font-label-md text-label-md text-secondary">
+<span class="hover:text-on-surface cursor-pointer transition-colors">Helpdesk</span>
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+<span class="hover:text-on-surface cursor-pointer transition-colors">Automations</span>
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+<span class="text-primary font-semibold">Automation Rules &amp; SLA Settings</span>
+</nav>
+<!-- Header Actions & Titles -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div>
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Automation Rules &amp; SLA Settings</h1>
+<p class="font-body-md text-body-md text-secondary mt-0.5">Configure AI triage engines, SLA resolution thresholds, and real-time webhook alert dispatching.</p>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg shadow-sm hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-title-md">history</span>
+<span>Audit History</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary-container font-label-lg text-label-lg shadow-sm hover:bg-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;">check</span>
+<span>Save Changes</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Section 1: Core Automation Engines -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-space-md mb-space-xl">
+<!-- Card 1: AI Auto-Classification -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between relative overflow-hidden transition-all duration-200 hover:shadow-md">
+<div class="flex items-start justify-between gap-space-sm mb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: 'FILL' 1;">psychology</span>
+</div>
+<div>
+<h2 class="font-title-lg text-title-lg text-on-surface">AI Auto-Classification</h2>
+<span class="font-label-sm text-label-sm text-secondary">OpsGPT-v4 Core Engine</span>
+</div>
+</div>
+<!-- Toggle Switch -->
+<label class="relative inline-flex items-center cursor-pointer select-none">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container shadow-inner"></div>
+</label>
+</div>
+<p class="font-body-sm text-body-sm text-secondary mb-space-md">
+        Automatically tags incoming merchant tickets with category (Payments, Logistics, Catalog) and extracts entity tokens using OpsGPT-v4.
+      </p>
+<div class="pt-space-sm mt-auto bg-surface-container-low rounded-lg p-space-sm">
+<div class="flex items-center justify-between font-label-sm text-label-sm mb-space-xs text-on-surface">
+<span class="flex items-center gap-1 font-semibold text-tertiary">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span> 98.4% Accuracy
+          </span>
+<span class="text-secondary font-normal">Last 30d</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-secondary">
+<span>Processed today:</span>
+<span class="font-bold text-on-surface tabular-nums">1,240 tickets</span>
+</div>
+<div class="mt-space-sm pt-space-xs flex justify-between items-center">
+<a class="font-label-md text-label-md text-primary font-semibold hover:underline inline-flex items-center gap-0.5" href="#">
+            Configure threshold (90%)
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+<span class="material-symbols-outlined text-secondary text-sm">tune</span>
+</div>
+</div>
+</div>
+<!-- Card 2: Least-Loaded Agent Routing -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between relative overflow-hidden transition-all duration-200 hover:shadow-md">
+<div class="flex items-start justify-between gap-space-sm mb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-tertiary-fixed text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: 'FILL' 1;">hub</span>
+</div>
+<div>
+<h2 class="font-title-lg text-title-lg text-on-surface">Least-Loaded Routing</h2>
+<span class="font-label-sm text-label-sm text-secondary">Dynamic Balancing</span>
+</div>
+</div>
+<!-- Toggle Switch -->
+<label class="relative inline-flex items-center cursor-pointer select-none">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container shadow-inner"></div>
+</label>
+</div>
+<p class="font-body-sm text-body-sm text-secondary mb-space-md">
+        Distributes incoming assigned tickets dynamically to available on-shift operators based on queue capacity and area specialization.
+      </p>
+<div class="pt-space-sm mt-auto bg-surface-container-low rounded-lg p-space-sm">
+<div class="flex items-center justify-between font-label-sm text-label-sm mb-space-xs text-on-surface">
+<span class="flex items-center gap-1 font-semibold text-on-secondary-fixed-variant">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span> 14 On-Call Agents
+          </span>
+<span class="text-secondary font-normal">Active Shift</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-secondary">
+<span>Capacity limit:</span>
+<span class="font-bold text-on-surface tabular-nums">8 tickets / agent</span>
+</div>
+<div class="mt-space-sm pt-space-xs flex justify-between items-center">
+<a class="font-label-md text-label-md text-primary font-semibold hover:underline inline-flex items-center gap-0.5" href="#">
+            Manage skill pools
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+<span class="material-symbols-outlined text-secondary text-sm">groups</span>
+</div>
+</div>
+</div>
+<!-- Card 3: Auto-Escalate on SLA Breach -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between relative overflow-hidden transition-all duration-200 hover:shadow-md">
+<div class="flex items-start justify-between gap-space-sm mb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-error-container text-error flex items-center justify-center">
+<span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: 'FILL' 1;">emergency_home</span>
+</div>
+<div>
+<h2 class="font-title-lg text-title-lg text-on-surface">Auto-Escalate Breach</h2>
+<span class="font-label-sm text-label-sm text-secondary">Proactive Thresholds</span>
+</div>
+</div>
+<!-- Toggle Switch -->
+<label class="relative inline-flex items-center cursor-pointer select-none">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container shadow-inner"></div>
+</label>
+</div>
+<p class="font-body-sm text-body-sm text-secondary mb-space-md">
+        Automatically triggers P0/P1 emergency alerts, page on-duty engineering leads, and bumps ticket tier when SLA breach reaches 80%.
+      </p>
+<div class="pt-space-sm mt-auto bg-surface-container-low rounded-lg p-space-sm">
+<div class="flex items-center justify-between font-label-sm text-label-sm mb-space-xs text-on-surface">
+<span class="flex items-center gap-1 font-semibold text-primary">
+<span class="w-2 h-2 rounded-full bg-error"></span> PagerDuty Connected
+          </span>
+<span class="text-secondary font-normal">Auto-Sync</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-secondary">
+<span>Escalations today:</span>
+<span class="font-bold text-on-surface tabular-nums">3 incidents</span>
+</div>
+<div class="mt-space-sm pt-space-xs flex justify-between items-center">
+<a class="font-label-md text-label-md text-primary font-semibold hover:underline inline-flex items-center gap-0.5" href="#">
+            Configure hierarchy
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+<span class="material-symbols-outlined text-secondary text-sm">notifications_active</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 2: SLA Time Thresholds & Escalation Matrix -->
+<section class="bg-surface-container-lowest rounded-xl shadow-sm mb-space-xl overflow-hidden">
+<div class="p-space-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm bg-surface-container-low/50">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest text-on-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-title-lg">hourglass_top</span>
+</div>
+<div>
+<div class="flex items-center gap-space-xs">
+<h2 class="font-title-lg text-title-lg text-on-surface">SLA Time Thresholds</h2>
+<span class="px-space-xs py-0.5 rounded-full bg-primary-fixed text-primary font-label-sm text-label-sm uppercase tracking-wide">Auto-Enforced</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary">Define target first response &amp; resolution windows per urgency tier.</p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs font-label-md text-label-md text-secondary">
+<span class="material-symbols-outlined text-title-md">schedule</span>
+<span>Timezone: America/Bogota (UTC-5)</span>
+</div>
+</div>
+<!-- Data Table Container -->
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-secondary font-label-md text-label-md uppercase tracking-wider">
+<th class="py-space-sm px-space-lg">Priority Tier</th>
+<th class="py-space-sm px-space-md">First Response Target</th>
+<th class="py-space-sm px-space-md">Resolution Time Limit</th>
+<th class="py-space-sm px-space-md">Escalation Grace Period</th>
+<th class="py-space-sm px-space-md">Auto-Escalation Target Role</th>
+<th class="py-space-sm px-space-md">Status</th>
+<th class="py-space-sm px-space-lg text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-variant">
+<!-- Row 1: CRITICAL (P0) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-space-md px-space-lg font-title-md text-title-md">
+<span class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-error-container text-error font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></span>
+                CRITICAL (P0)
+              </span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="inline-flex items-center gap-1 px-space-sm py-1 rounded-lg bg-surface-container font-medium tabular-nums text-on-surface">
+<span class="material-symbols-outlined text-sm text-secondary">alarm</span>
+                10 mins
+              </div>
+</td>
+<td class="py-space-md px-space-md">
+<div class="inline-flex items-center gap-1 px-space-sm py-1 rounded-lg bg-error-container/40 text-error font-bold tabular-nums">
+<span class="material-symbols-outlined text-sm text-error">timer</span>
+                30 mins
+              </div>
+</td>
+<td class="py-space-md px-space-md text-secondary">
+<span class="tabular-nums">5 mins</span> prior to breach
+            </td>
+<td class="py-space-md px-space-md">
+<select class="bg-surface-container-low text-on-surface rounded-lg px-space-sm py-1 font-label-md text-label-md focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer w-full max-w-[220px]">
+<option selected="">On-Call Engineering Lead (Tier 3)</option>
+<option>Director of Ops</option>
+<option>VIP Incident Desk</option>
+</select>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1 text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span> Active
+              </span>
+</td>
+<td class="py-space-md px-space-lg text-right">
+<div class="inline-flex items-center gap-space-xs text-secondary">
+<button class="p-1 rounded hover:bg-surface-container hover:text-on-surface transition-colors" title="Edit Row" type="button">
+<span class="material-symbols-outlined text-title-md">edit</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container hover:text-on-surface transition-colors" title="Settings" type="button">
+<span class="material-symbols-outlined text-title-md">settings</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: HIGH (P1) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-space-md px-space-lg font-title-md text-title-md">
+<span class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-primary-fixed text-primary font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                HIGH (P1)
+              </span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="inline-flex items-center gap-1 px-space-sm py-1 rounded-lg bg-surface-container font-medium tabular-nums text-on-surface">
+<span class="material-symbols-outlined text-sm text-secondary">alarm</span>
+                30 mins
+              </div>
+</td>
+<td class="py-space-md px-space-md">
+<div class="inline-flex items-center gap-1 px-space-sm py-1 rounded-lg bg-primary-fixed/40 text-primary font-bold tabular-nums">
+<span class="material-symbols-outlined text-sm text-primary">timer</span>
+                2 hours
+              </div>
+</td>
+<td class="py-space-md px-space-md text-secondary">
+<span class="tabular-nums">15 mins</span> prior to breach
+            </td>
+<td class="py-space-md px-space-md">
+<select class="bg-surface-container-low text-on-surface rounded-lg px-space-sm py-1 font-label-md text-label-md focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer w-full max-w-[220px]">
+<option selected="">Senior Ops Specialist (Tier 2)</option>
+<option>On-Call Engineering Lead (Tier 3)</option>
+<option>Area Team Lead (Tier 1)</option>
+</select>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1 text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span> Active
+              </span>
+</td>
+<td class="py-space-md px-space-lg text-right">
+<div class="inline-flex items-center gap-space-xs text-secondary">
+<button class="p-1 rounded hover:bg-surface-container hover:text-on-surface transition-colors" title="Edit Row" type="button">
+<span class="material-symbols-outlined text-title-md">edit</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container hover:text-on-surface transition-colors" title="Settings" type="button">
+<span class="material-symbols-outlined text-title-md">settings</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: MEDIUM (P2) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-space-md px-space-lg font-title-md text-title-md">
+<span class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-tertiary-fixed text-tertiary font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                MEDIUM (P2)
+              </span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="inline-flex items-center gap-1 px-space-sm py-1 rounded-lg bg-surface-container font-medium tabular-nums text-on-surface">
+<span class="material-symbols-outlined text-sm text-secondary">alarm</span>
+                1 hour
+              </div>
+</td>
+<td class="py-space-md px-space-md">
+<div class="inline-flex items-center gap-1 px-space-sm py-1 rounded-lg bg-tertiary-fixed/50 text-tertiary font-bold tabular-nums">
+<span class="material-symbols-outlined text-sm text-tertiary">timer</span>
+                6 hours
+              </div>
+</td>
+<td class="py-space-md px-space-md text-secondary">
+<span class="tabular-nums">30 mins</span> prior to breach
+            </td>
+<td class="py-space-md px-space-md">
+<select class="bg-surface-container-low text-on-surface rounded-lg px-space-sm py-1 font-label-md text-label-md focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer w-full max-w-[220px]">
+<option selected="">Area Team Lead (Tier 1)</option>
+<option>Senior Ops Specialist (Tier 2)</option>
+<option>General Support Pool</option>
+</select>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1 text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span> Active
+              </span>
+</td>
+<td class="py-space-md px-space-lg text-right">
+<div class="inline-flex items-center gap-space-xs text-secondary">
+<button class="p-1 rounded hover:bg-surface-container hover:text-on-surface transition-colors" title="Edit Row" type="button">
+<span class="material-symbols-outlined text-title-md">edit</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container hover:text-on-surface transition-colors" title="Settings" type="button">
+<span class="material-symbols-outlined text-title-md">settings</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: LOW (P3) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-space-md px-space-lg font-title-md text-title-md">
+<span class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-surface-container-high text-secondary font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                LOW (P3)
+              </span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="inline-flex items-center gap-1 px-space-sm py-1 rounded-lg bg-surface-container font-medium tabular-nums text-on-surface">
+<span class="material-symbols-outlined text-sm text-secondary">alarm</span>
+                4 hours
+              </div>
+</td>
+<td class="py-space-md px-space-md">
+<div class="inline-flex items-center gap-1 px-space-sm py-1 rounded-lg bg-surface-container-high text-on-surface font-bold tabular-nums">
+<span class="material-symbols-outlined text-sm text-secondary">timer</span>
+                24 hours
+              </div>
+</td>
+<td class="py-space-md px-space-md text-secondary">
+<span class="tabular-nums">2 hours</span> prior to breach
+            </td>
+<td class="py-space-md px-space-md">
+<select class="bg-surface-container-low text-on-surface rounded-lg px-space-sm py-1 font-label-md text-label-md focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer w-full max-w-[220px]">
+<option selected="">General Triage Queue</option>
+<option>Area Team Lead (Tier 1)</option>
+<option>Self-Serve Auto-Responder</option>
+</select>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1 text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span> Active
+              </span>
+</td>
+<td class="py-space-md px-space-lg text-right">
+<div class="inline-flex items-center gap-space-xs text-secondary">
+<button class="p-1 rounded hover:bg-surface-container hover:text-on-surface transition-colors" title="Edit Row" type="button">
+<span class="material-symbols-outlined text-title-md">edit</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container hover:text-on-surface transition-colors" title="Settings" type="button">
+<span class="material-symbols-outlined text-title-md">settings</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Bottom SLA Table Bar -->
+<div class="px-space-lg py-space-sm bg-surface-container-low flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-secondary">
+<span class="material-symbols-outlined text-sm text-primary">info</span>
+<span><strong>Business hours policy:</strong> 24/7 calendar tracking for P0/P1; Monday–Saturday 08:00 – 20:00 for P2/P3.</span>
+</div>
+<button class="font-label-md text-label-md text-primary font-bold hover:underline inline-flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-sm">add_circle</span>
+        Add Custom Tier
+      </button>
+</div>
+</section>
+<!-- Section 3: External Webhook & Alert Notifications -->
+<section class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg">
+<!-- Section Title -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm mb-space-lg">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container text-on-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-title-lg">webhook</span>
+</div>
+<div>
+<h2 class="font-title-lg text-title-lg text-on-surface">External Webhook Notifications</h2>
+<p class="font-body-sm text-body-sm text-secondary">Broadcast real-time ticket lifecycle events and SLA warnings to external monitoring platforms.</p>
+</div>
+</div>
+<div class="flex items-center gap-2 px-space-sm py-1 rounded-full bg-surface-container-low text-tertiary font-label-md text-label-md">
+<span class="w-2 h-2 rounded-full bg-tertiary animate-ping"></span>
+<span class="font-semibold">Last Ping: 200 OK</span>
+<span class="text-secondary">(142ms latency, 12m ago)</span>
+</div>
+</div>
+<!-- Two-Column Configuration View -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Left Column: Inputs & Endpoints (7 cols) -->
+<div class="lg:col-span-7 flex flex-col gap-space-md">
+<!-- Target Webhook URL -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between">
+<span>Target Webhook URL (Slack, Discord, or Custom Pager API)</span>
+<span class="text-secondary font-normal font-label-sm text-label-sm">POST / JSON Payload</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-space-sm text-secondary text-title-md">link</span>
+<input class="w-full bg-surface-container-low rounded-lg pl-9 pr-24 py-space-sm font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20 select-all" type="text" value="https://hooks.slack.com/services/T04RAPP/B05OPS/89f2a99d21c7e9..."/>
+<button class="absolute right-space-xs px-space-sm py-1 rounded bg-surface-container-lowest text-secondary hover:text-on-surface font-label-sm text-label-sm font-semibold transition-colors shadow-sm" type="button">
+              Copy
+            </button>
+</div>
+</div>
+<!-- Secret Token Field -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between">
+<span>HMAC Secret Signature (Webhook Security)</span>
+<span class="text-tertiary font-normal font-label-sm text-label-sm">SHA256 Encrypted</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-space-sm text-secondary text-title-md">lock</span>
+<input class="w-full bg-surface-container-low rounded-lg pl-9 pr-36 py-space-sm font-body-sm text-body-sm text-on-surface focus:outline-none cursor-default" id="webhook-secret" readonly="" type="password" value="whsec_984f9011afb9487c9284210"/>
+<div class="absolute right-space-xs flex items-center gap-1">
+<button class="px-space-xs py-1 rounded text-secondary hover:text-on-surface font-label-sm text-label-sm transition-colors" onclick="const el=document.getElementById('webhook-secret'); el.type = el.type === 'password' ? 'text' : 'password';" type="button">
+                Show
+              </button>
+<button class="px-space-xs py-1 rounded text-primary hover:text-primary-container font-label-sm text-label-sm font-semibold transition-colors" type="button">
+                Rotate Key
+              </button>
+</div>
+</div>
+</div>
+<!-- Retry and Rate Limit Policy -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-center justify-between text-secondary font-label-md text-label-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-title-md">replay</span>
+<span>Retry policy: <strong>3 attempts (Exponential backoff)</strong></span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface">Timeout 5000ms</span>
+</div>
+</div>
+<!-- Right Column: Subscribed Events (5 cols) -->
+<div class="lg:col-span-5 flex flex-col justify-between">
+<div>
+<label class="font-label-md text-label-md text-on-surface font-semibold block mb-space-xs">
+            Event Subscriptions
+          </label>
+<div class="space-y-space-xs bg-surface-container-low/50 p-space-sm rounded-lg">
+<!-- Event 1 -->
+<label class="flex items-start gap-space-xs p-space-xs rounded hover:bg-surface-container-low cursor-pointer transition-colors">
+<input checked="" class="mt-1 rounded accent-primary text-primary focus:ring-primary cursor-pointer" type="checkbox"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">ticket.created</span>
+<span class="font-body-sm text-body-sm text-secondary">New ticket ingested via API or merchant portal</span>
+</div>
+</label>
+<!-- Event 2 -->
+<label class="flex items-start gap-space-xs p-space-xs rounded hover:bg-surface-container-low cursor-pointer transition-colors">
+<input checked="" class="mt-1 rounded accent-primary text-primary focus:ring-primary cursor-pointer" type="checkbox"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">ticket.sla_warning</span>
+<span class="font-body-sm text-body-sm text-secondary">Triggered when 80% of target SLA duration is reached</span>
+</div>
+</label>
+<!-- Event 3 -->
+<label class="flex items-start gap-space-xs p-space-xs rounded hover:bg-surface-container-low cursor-pointer transition-colors">
+<input checked="" class="mt-1 rounded accent-primary text-primary focus:ring-primary cursor-pointer" type="checkbox"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">ticket.sla_breached</span>
+<span class="font-body-sm text-body-sm text-secondary">Immediate critical dispatch on timer expiration</span>
+</div>
+</label>
+<!-- Event 4 -->
+<label class="flex items-start gap-space-xs p-space-xs rounded hover:bg-surface-container-low cursor-pointer transition-colors">
+<input checked="" class="mt-1 rounded accent-primary text-primary focus:ring-primary cursor-pointer" type="checkbox"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">ticket.escalated</span>
+<span class="font-body-sm text-body-sm text-secondary">When ticket is reassigned to Tier 2 / Tier 3 lead</span>
+</div>
+</label>
+<!-- Event 5 -->
+<label class="flex items-start gap-space-xs p-space-xs rounded hover:bg-surface-container-low cursor-pointer transition-colors">
+<input class="mt-1 rounded accent-primary text-primary focus:ring-primary cursor-pointer" type="checkbox"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">ticket.resolved</span>
+<span class="font-body-sm text-body-sm text-secondary">Notification when merchant incident is closed</span>
+</div>
+</label>
+</div>
+</div>
+</div>
+</div>
+<!-- Webhook Bottom Action Toolbar -->
+<div class="mt-space-lg pt-space-md flex flex-col sm:flex-row items-center justify-between gap-space-sm bg-surface-container-low/30 rounded-lg p-space-sm">
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg shadow-sm hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-title-md text-tertiary">bolt</span>
+<span>Test Connection</span>
+</button>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-md py-space-sm rounded-lg text-secondary hover:text-on-surface font-label-lg text-label-lg transition-colors" type="button">
+          Discard
+        </button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary-container font-label-lg text-label-lg shadow-sm hover:bg-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-title-md">sync</span>
+<span>Update Webhook</span>
+</button>
+</div>
+</div>
+</section>
+</div></main></div></body></html>

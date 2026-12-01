@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><title>RappiOps Helpdesk</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-fixed":"#001d32","error-container":"#ffdad6","tertiary":"#006195","surface-dim":"#dcd9dd","primary-fixed-dim":"#ffb4a4","surface-container":"#f0edf1","primary":"#b41f00","tertiary-fixed":"#cde5ff","on-background":"#1b1b1e","primary-container":"#df2d06","tertiary-container":"#007abb","on-secondary-container":"#5e6572","surface-container-low":"#f6f2f7","outline-variant":"#e6bdb5","on-tertiary-fixed-variant":"#004a75","on-primary":"#ffffff","on-secondary-fixed":"#151c27","secondary-fixed":"#dce2f3","on-secondary":"#ffffff","tertiary-fixed-dim":"#95ccff","background":"#fbf8fc","inverse-primary":"#ffb4a4","surface-bright":"#fbf8fc","on-tertiary-container":"#fdfcff","surface-tint":"#b82000","inverse-on-surface":"#f3f0f4","on-primary-fixed":"#3e0500","secondary":"#585f6c","on-secondary-fixed-variant":"#404754","surface-variant":"#e4e1e6","on-error-container":"#93000a","outline":"#916f68","secondary-container":"#dce2f3","surface-container-highest":"#e4e1e6","surface-container-high":"#eae7eb","on-error":"#ffffff","on-primary-container":"#fffbff","inverse-surface":"#303033","on-primary-fixed-variant":"#8d1600","surface":"#fbf8fc","error":"#ba1a1a","primary-fixed":"#ffdad3","on-surface-variant":"#5d4039","on-surface":"#1b1b1e","on-tertiary":"#ffffff","surface-container-lowest":"#ffffff","secondary-fixed-dim":"#c0c7d6"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1rem","space-md":"1rem","space-xs":"0.25rem","space-sm":"0.5rem","margin":"1.5rem","space-lg":"1.5rem","space-xl":"2rem"},"fontFamily":{"label-sm":["Inter"],"body-lg":["Inter"],"headline-sm":["Plus Jakarta Sans"],"label-md":["Inter"],"title-md":["Inter"],"headline-lg":["Plus Jakarta Sans"],"body-sm":["Inter"],"headline-md":["Plus Jakarta Sans"],"label-lg":["Inter"],"title-lg":["Inter"],"body-md":["Inter"],"headline-lg-mobile":["Plus Jakarta Sans"]},"fontSize":{"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"600"}],"body-lg":["15px",{"lineHeight":"24px","fontWeight":"400"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","fontWeight":"500"}],"title-md":["14px",{"lineHeight":"20px","fontWeight":"600"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-sm":["13px",{"lineHeight":"18px","fontWeight":"400"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"label-lg":["13px",{"lineHeight":"18px","fontWeight":"500"}],"title-lg":["16px",{"lineHeight":"24px","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-lg-mobile":["24px",{"lineHeight":"32px","letterSpacing":"-0.02em","fontWeight":"700"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface"><aside class="fixed left-0 top-0 h-full w-60 bg-surface-container-lowest border-r border-surface-variant z-50 flex flex-col justify-between py-space-lg"><div class="px-space-md"><div class="flex items-center gap-space-sm px-space-sm mb-space-xl"><div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-title-lg">support_agent</span></div><span class="font-title-lg text-title-lg text-on-surface tracking-tight">RappiOps Helpdesk</span></div><nav class="flex flex-col gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-bold"><a class="flex items-center justify-between px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="dashboard" href="#"><span class="material-symbols-outlined text-title-lg">dashboard</span><span>Dashboard</span></a><a class="flex items-center justify-between px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="tickets-inbox" href="#"><span class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-title-lg">inbox</span><span>Tickets Inbox</span></span><span class="px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">12</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="submit-and-webhook" href="#"><span class="material-symbols-outlined text-title-lg">webhook</span><span>Submit &amp; Webhook</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary-container font-bold transition-colors" data-path="automations" href="#"><span class="material-symbols-outlined text-title-lg">bolt</span><span>Automations</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="system-logs" href="#"><span class="material-symbols-outlined text-title-lg">terminal</span><span>System Logs</span></a></nav></div><div class="px-space-md"><div class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container-low"><div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-md text-label-md">CM</div><div class="flex flex-col min-w-0"><span class="font-title-md text-title-md text-on-surface truncate">Carlos Méndez</span><span class="font-label-sm text-label-sm text-on-surface-variant">Ops Admin</span></div></div></div></aside><div class="pl-60"><header class="fixed top-0 left-60 right-0 h-16 bg-surface-container-lowest border-b border-surface-variant z-40 px-space-lg flex items-center justify-between gap-space-md"><div class="flex-1 max-w-md relative"><span class="material-symbols-outlined text-on-surface-variant absolute left-space-sm top-1/2 -translate-y-1/2 text-title-lg">search</span><input class="w-full pl-9 pr-space-md py-space-xs bg-surface-container-low rounded-lg border border-surface-variant font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary" placeholder="Search tickets, IDs, or merchants..." type="text"/></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-full bg-surface-container-low border border-surface-variant font-label-md text-label-md text-on-surface"><span class="w-2 h-2 rounded-full bg-tertiary-container"></span><span>Workers: Online</span></div><button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary font-label-lg text-label-lg transition-colors" type="button"><span class="material-symbols-outlined text-title-md">add</span><span>New Ticket</span></button><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrA0Epic2R-XsG5kIgyzPKilEeXU82K53M1K0oOOkHlFYwa2m5Z0mfxpiItTTfLD20U_iGbetZcz9WvYqIIfqawCVt0kG59KzibvfnETZr06DdRWstWMmkMr7gjVTeD-LQ5wyE_8g98VsxMvQ7NIRMvVuWFiwDGKxXDT1C2e5fOYLv4YDgiH6FHRu2HYj9ESYyD9_7aMb1mb47XPxk6IJzC0JIJOSvrV3R9GYEyFNIZNCV5THm4KdWoTHgU"/></div></header><main class="relative pt-16 bg-surface min-h-screen w-full px-space-lg"><div class="flex flex-col w-full pb-space-xl">
+<!-- Dynamic Sidebar Nav Synchronizer -->
+<script>
+    (function syncNavigation() {
+      const currentActive = document.querySelector('aside nav a[data-path="automations"]');
+      if (currentActive) {
+        currentActive.className = "flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors";
+      }
+      const systemLogs = document.querySelector('aside nav a[data-path="system-logs"]');
+      if (systemLogs) {
+        systemLogs.className = "flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary-container font-bold transition-colors shadow-sm";
+      }
+    })();
+  </script>
+<!-- Top Context Header & Live Feed Bar -->
+<div class="flex flex-col gap-space-sm pt-space-lg mb-space-lg">
+<div class="flex items-center justify-between">
+<nav class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant">
+<span class="hover:text-on-surface cursor-pointer transition-colors">Helpdesk</span>
+<span class="material-symbols-outlined text-label-sm">chevron_right</span>
+<span class="hover:text-on-surface cursor-pointer transition-colors">Automations</span>
+<span class="material-symbols-outlined text-label-sm">chevron_right</span>
+<span class="text-on-surface font-semibold">Background Jobs &amp; Automation Logs</span>
+</nav>
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-surface-container-lowest shadow-sm">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-tertiary"></span>
+</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold uppercase tracking-wider">Live Stream</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm py-1 rounded-lg bg-surface-container-lowest shadow-sm font-label-sm text-label-sm text-on-surface cursor-pointer hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-title-md text-on-surface-variant">sync</span>
+<span>Auto-refresh: 5s</span>
+<span class="material-symbols-outlined text-label-sm text-on-surface-variant">arrow_drop_down</span>
+</div>
+<button class="flex items-center gap-space-xs px-space-sm py-1 rounded-lg bg-surface-container-lowest shadow-sm font-label-sm text-label-sm text-on-surface hover:bg-surface-container-low transition-colors" type="button">
+<span class="material-symbols-outlined text-title-md text-on-surface-variant">file_download</span>
+<span>Export Logs</span>
+</button>
+</div>
+</div>
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-sm">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Background Jobs &amp; Automation Logs</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Real-time execution telemetry, queue worker throughput, and error diagnostics across microservices.</p>
+</div>
+</div>
+</div>
+<!-- KPI Metric Overview Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md mb-space-lg">
+<!-- Card 1: Total Jobs -->
+<div class="flex items-center justify-between p-space-md bg-surface-container-lowest rounded-xl shadow-sm">
+<div class="flex flex-col gap-1">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Total Jobs (24h)</span>
+<div class="flex items-baseline gap-space-sm">
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold">1,420</span>
+<span class="inline-flex items-center text-label-sm font-label-sm font-semibold text-tertiary">
+<span class="material-symbols-outlined text-label-sm">trending_up</span>
+            +12.4% vs yesterday
+          </span>
+</div>
+</div>
+<div class="w-12 h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed">
+<span class="material-symbols-outlined text-headline-sm">cycle</span>
+</div>
+</div>
+<!-- Card 2: Success Rate -->
+<div class="flex items-center justify-between p-space-md bg-surface-container-lowest rounded-xl shadow-sm">
+<div class="flex flex-col gap-1">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Success Rate</span>
+<div class="flex items-baseline gap-space-sm">
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold">98.5%</span>
+<span class="inline-flex items-center text-label-sm font-label-sm font-semibold text-tertiary">
+<span class="material-symbols-outlined text-label-sm">verified</span>
+            +0.3% uptime
+          </span>
+</div>
+</div>
+<div class="w-12 h-12 rounded-xl bg-secondary-container flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: 'FILL' 1;">task_alt</span>
+</div>
+</div>
+<!-- Card 3: Failed Jobs Alert -->
+<div class="flex items-center justify-between p-space-md bg-error-container/40 rounded-xl shadow-sm">
+<div class="flex flex-col gap-1">
+<span class="font-label-md text-label-md text-error font-semibold uppercase tracking-wider">Failed Jobs</span>
+<div class="flex items-baseline gap-space-sm">
+<span class="font-headline-lg text-headline-lg text-error font-bold">4</span>
+<span class="inline-flex items-center gap-1 text-label-sm font-label-sm font-semibold text-error">
+<span class="w-1.5 h-1.5 rounded-full bg-error animate-ping"></span>
+            Requires attention
+          </span>
+</div>
+</div>
+<div class="w-12 h-12 rounded-xl bg-error text-on-error flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-headline-sm">warning</span>
+</div>
+</div>
+</div>
+<!-- Filter & Action Controls Toolbar -->
+<div class="flex flex-col lg:flex-row items-center justify-between gap-space-md p-space-sm bg-surface-container-lowest rounded-xl shadow-sm mb-space-md">
+<div class="flex flex-wrap items-center gap-space-sm w-full lg:w-auto flex-1">
+<div class="relative min-w-[280px] flex-1 lg:max-w-md">
+<span class="material-symbols-outlined text-on-surface-variant absolute left-space-sm top-1/2 -translate-y-1/2 text-title-md">search</span>
+<input class="w-full pl-9 pr-space-md py-1.5 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-lowest" placeholder="Filter by Job ID, Ticket ID, worker host..." type="text" value=""/>
+</div>
+<!-- Type Dropdown Filter -->
+<div class="flex items-center justify-between gap-2 px-space-sm py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors font-label-md text-label-md text-on-surface">
+<span class="text-on-surface-variant">Type:</span>
+<span class="font-semibold">All Types</span>
+<span class="material-symbols-outlined text-label-sm text-on-surface-variant">expand_more</span>
+</div>
+<!-- Status Dropdown Filter -->
+<div class="flex items-center justify-between gap-2 px-space-sm py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors font-label-md text-label-md text-on-surface">
+<span class="text-on-surface-variant">Status:</span>
+<span class="font-semibold">All Statuses</span>
+<span class="material-symbols-outlined text-label-sm text-on-surface-variant">expand_more</span>
+</div>
+<!-- Time Window Filter -->
+<div class="flex items-center justify-between gap-2 px-space-sm py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors font-label-md text-label-md text-on-surface">
+<span class="material-symbols-outlined text-title-md text-on-surface-variant">schedule</span>
+<span class="font-semibold">Last 6 hours</span>
+<span class="material-symbols-outlined text-label-sm text-on-surface-variant">expand_more</span>
+</div>
+</div>
+<!-- Quick Batch Action -->
+<div class="flex items-center gap-space-sm w-full lg:w-auto justify-end">
+<button class="flex items-center gap-space-xs px-space-md py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-semibold transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-title-md">restart_alt</span>
+<span>Retry All Failed (4)</span>
+</button>
+</div>
+</div>
+<!-- Split View: Interactive Log Stream & Inspection Drawer -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md items-start">
+<!-- Left: Telemetry Data Table (Col 8) -->
+<div class="lg:col-span-8 bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low/60 text-on-surface-variant font-label-sm text-label-sm tracking-wider uppercase select-none">
+<th class="py-space-sm px-space-md">Job ID</th>
+<th class="py-space-sm px-space-md">Job Type</th>
+<th class="py-space-sm px-space-md">Ticket Reference</th>
+<th class="py-space-sm px-space-md">Status</th>
+<th class="py-space-sm px-space-md">Duration</th>
+<th class="py-space-sm px-space-md">Timestamp</th>
+<th class="py-space-sm px-space-md text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container-low font-body-sm text-body-sm text-on-surface">
+<!-- Row 1: Active Selected Failed Job -->
+<tr class="bg-error-container/20 hover:bg-error-container/30 transition-colors cursor-pointer group">
+<td class="py-space-sm px-space-md font-mono text-label-md font-bold text-error flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                #JOB-88412
+              </td>
+<td class="py-space-sm px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-medium">notify-slack</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="font-semibold text-primary hover:underline">#TK-2041</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-error font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                  FAILED
+                </span>
+</td>
+<td class="py-space-sm px-space-md font-mono text-on-surface-variant">240ms</td>
+<td class="py-space-sm px-space-md text-on-surface-variant">Just now</td>
+<td class="py-space-sm px-space-md text-right">
+<div class="inline-flex items-center gap-1">
+<button class="px-2 py-1 rounded bg-error text-on-error hover:bg-primary font-label-sm text-label-sm font-semibold flex items-center gap-1 transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-label-sm">replay</span>
+<span>Retry</span>
+</button>
+<button class="p-1 rounded text-on-surface-variant hover:bg-surface-container-high transition-colors" title="Inspect" type="button">
+<span class="material-symbols-outlined text-title-md">visibility</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Retrying Job -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-sm px-space-md font-mono text-label-md font-semibold text-on-surface">#JOB-88411</td>
+<td class="py-space-sm px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-medium">ai-triage</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="font-semibold text-on-surface hover:text-primary transition-colors">#TK-2040</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-label-sm animate-spin">progress_activity</span>
+                  RETRYING (2/3)
+                </span>
+</td>
+<td class="py-space-sm px-space-md font-mono text-on-surface-variant">1,120ms</td>
+<td class="py-space-sm px-space-md text-on-surface-variant">1m ago</td>
+<td class="py-space-sm px-space-md text-right">
+<button class="p-1 rounded text-on-surface-variant hover:bg-surface-container-high transition-colors" title="Inspect" type="button">
+<span class="material-symbols-outlined text-title-md">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 3: Success Job -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-sm px-space-md font-mono text-label-md font-semibold text-on-surface">#JOB-88410</td>
+<td class="py-space-sm px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-medium">process-ticket</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="font-semibold text-on-surface hover:text-primary transition-colors">#TK-2039</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-label-sm" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                  SUCCESS
+                </span>
+</td>
+<td class="py-space-sm px-space-md font-mono text-on-surface-variant">45ms</td>
+<td class="py-space-sm px-space-md text-on-surface-variant">2m ago</td>
+<td class="py-space-sm px-space-md text-right">
+<button class="p-1 rounded text-on-surface-variant hover:bg-surface-container-high transition-colors" title="Inspect" type="button">
+<span class="material-symbols-outlined text-title-md">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 4: Global Cron SLA Check -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-sm px-space-md font-mono text-label-md font-semibold text-on-surface">#JOB-88409</td>
+<td class="py-space-sm px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-medium">sla-check</span>
+</td>
+<td class="py-space-sm px-space-md font-mono text-on-surface-variant">
+                —
+              </td>
+<td class="py-space-sm px-space-md">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-label-sm" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                  SUCCESS
+                </span>
+</td>
+<td class="py-space-sm px-space-md font-mono text-on-surface-variant">320ms</td>
+<td class="py-space-sm px-space-md text-on-surface-variant">5m ago</td>
+<td class="py-space-sm px-space-md text-right">
+<button class="p-1 rounded text-on-surface-variant hover:bg-surface-container-high transition-colors" title="Inspect" type="button">
+<span class="material-symbols-outlined text-title-md">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 5: AI Embeddings Vectorization -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-sm px-space-md font-mono text-label-md font-semibold text-on-surface">#JOB-88408</td>
+<td class="py-space-sm px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-medium">ai-embed-ticket</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="font-semibold text-on-surface hover:text-primary transition-colors">#TK-2035</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-label-sm" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                  SUCCESS
+                </span>
+</td>
+<td class="py-space-sm px-space-md font-mono text-on-surface-variant">850ms</td>
+<td class="py-space-sm px-space-md text-on-surface-variant">14m ago</td>
+<td class="py-space-sm px-space-md text-right">
+<button class="p-1 rounded text-on-surface-variant hover:bg-surface-container-high transition-colors" title="Inspect" type="button">
+<span class="material-symbols-outlined text-title-md">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 6: Failed SLA Dispatcher -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-sm px-space-md font-mono text-label-md font-semibold text-on-surface">#JOB-88407</td>
+<td class="py-space-sm px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-medium">notify-slack</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="font-semibold text-on-surface hover:text-primary transition-colors">#TK-2028</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-error font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                  FAILED
+                </span>
+</td>
+<td class="py-space-sm px-space-md font-mono text-on-surface-variant">310ms</td>
+<td class="py-space-sm px-space-md text-on-surface-variant">28m ago</td>
+<td class="py-space-sm px-space-md text-right">
+<button class="px-2 py-1 rounded bg-error-container text-error hover:bg-error hover:text-on-error font-label-sm text-label-sm font-semibold flex items-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-label-sm">replay</span>
+<span>Retry</span>
+</button>
+</td>
+</tr>
+<!-- Row 7: Success Auto-Assignment -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-sm px-space-md font-mono text-label-md font-semibold text-on-surface">#JOB-88406</td>
+<td class="py-space-sm px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-medium">process-ticket</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="font-semibold text-on-surface hover:text-primary transition-colors">#TK-2024</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-label-sm" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                  SUCCESS
+                </span>
+</td>
+<td class="py-space-sm px-space-md font-mono text-on-surface-variant">62ms</td>
+<td class="py-space-sm px-space-md text-on-surface-variant">35m ago</td>
+<td class="py-space-sm px-space-md text-right">
+<button class="p-1 rounded text-on-surface-variant hover:bg-surface-container-high transition-colors" title="Inspect" type="button">
+<span class="material-symbols-outlined text-title-md">visibility</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer & Pagination -->
+<div class="flex items-center justify-between px-space-md py-space-sm bg-surface-container-low/40">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Showing 7 of 1,420 background job executions</span>
+<div class="flex items-center gap-1">
+<button class="p-1 rounded bg-surface-container-lowest text-on-surface-variant disabled:opacity-40" disabled="" type="button">
+<span class="material-symbols-outlined text-title-md">chevron_left</span>
+</button>
+<span class="px-2 py-1 font-label-sm text-label-sm font-bold bg-primary text-on-primary rounded">1</span>
+<span class="px-2 py-1 font-label-sm text-label-sm text-on-surface-variant hover:bg-surface-container-high cursor-pointer rounded">2</span>
+<span class="px-2 py-1 font-label-sm text-label-sm text-on-surface-variant hover:bg-surface-container-high cursor-pointer rounded">3</span>
+<button class="p-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-title-md">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Right: Telemetry Diagnostic Drawer (Col 4) -->
+<div class="lg:col-span-4 bg-surface-container-lowest rounded-xl shadow-md p-space-md flex flex-col gap-space-md">
+<!-- Drawer Header -->
+<div class="flex items-start justify-between">
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-lg text-title-lg text-on-surface font-bold">Job Inspector</span>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-error-container text-error font-mono font-bold text-label-sm">FAILED (Attempt 3/3)</span>
+</div>
+<span class="font-mono text-label-sm text-on-surface-variant">#JOB-88412 • notify-slack</span>
+</div>
+<button class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-title-md">close</span>
+</button>
+</div>
+<!-- Action Button Banner -->
+<button class="w-full py-2 px-space-md rounded-lg bg-primary-container text-on-primary-container hover:bg-primary font-label-lg text-label-lg font-bold flex items-center justify-center gap-space-xs transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-title-md">sync</span>
+<span>Re-run Job Now</span>
+</button>
+<!-- Diagnostic Overview Grid -->
+<div class="grid grid-cols-2 gap-space-sm p-space-sm rounded-lg bg-surface-container-low font-body-sm text-body-sm">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Triggered By</span>
+<span class="font-medium text-on-surface truncate">Webhook: ticket.sla_breached</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Target Worker</span>
+<span class="font-mono text-on-surface truncate">worker-us-east-4b (4920)</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Latency / Run</span>
+<span class="font-mono text-on-surface">240ms (timeout)</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Error Code</span>
+<span class="font-mono font-semibold text-error truncate">ERR_HTTP_504</span>
+</div>
+</div>
+<!-- Error Diagnostics Highlight Box -->
+<div class="flex items-start gap-space-xs p-space-sm rounded-lg bg-error-container text-on-error-container">
+<span class="material-symbols-outlined text-title-md text-error flex-shrink-0 mt-0.5">error</span>
+<div class="flex flex-col text-label-sm font-label-sm">
+<span class="font-bold text-error">Gateway Timeout Warning</span>
+<span class="text-on-surface-variant">Slack webhook API failed to respond within configured 5000ms threshold.</span>
+</div>
+</div>
+<!-- Payload & Trace Inspection Block -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Payload &amp; Exception Trace</span>
+<button class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary hover:underline cursor-pointer" type="button">
+<span class="material-symbols-outlined text-label-sm">content_copy</span>
+<span>Copy JSON</span>
+</button>
+</div>
+<div class="bg-inverse-surface text-inverse-on-surface p-space-sm rounded-lg font-mono text-label-sm leading-relaxed overflow-x-auto select-all shadow-inner">
+<span class="text-surface-tint font-bold">{</span><br/>
+            <span class="text-secondary-fixed">"job_id"</span>: <span class="text-tertiary-fixed">"job_88412_notify_slack"</span>,<br/>
+            <span class="text-secondary-fixed">"queue"</span>: <span class="text-tertiary-fixed">"urgent-notifications"</span>,<br/>
+            <span class="text-secondary-fixed">"attempt"</span>: <span class="text-primary-fixed-dim">3</span>,<br/>
+            <span class="text-secondary-fixed">"max_attempts"</span>: <span class="text-primary-fixed-dim">3</span>,<br/>
+            <span class="text-secondary-fixed">"ticket_id"</span>: <span class="text-tertiary-fixed">"TK-2041"</span>,<br/>
+            <span class="text-secondary-fixed">"error"</span>: <span class="text-surface-tint font-bold">{</span><br/>
+              <span class="text-secondary-fixed">"name"</span>: <span class="text-error-container">"WebhookTimeoutError"</span>,<br/>
+              <span class="text-secondary-fixed">"status"</span>: <span class="text-primary-fixed-dim">504</span>,<br/>
+              <span class="text-secondary-fixed">"message"</span>: <span class="text-error-container">"Gateway Timeout from hooks.slack.com"</span>,<br/>
+              <span class="text-secondary-fixed">"endpoint"</span>: <span class="text-tertiary-fixed">"https://hooks.slack.com/services/T04RAPP/..."</span>,<br/>
+              <span class="text-secondary-fixed">"payload_bytes"</span>: <span class="text-primary-fixed-dim">1420</span><br/>
+            <span class="text-surface-tint font-bold">}</span>,<br/>
+            <span class="text-secondary-fixed">"stack_trace"</span>: <span class="text-on-surface-variant font-mono text-[10px]">"Error: ETIMEDOUT at Socket.connect (/app/node_modules/axios/lib/adapters/http.js:342:15)"</span><br/>
+<span class="text-surface-tint font-bold">}</span>
+</div>
+</div>
+<!-- Drawer Secondary Actions -->
+<div class="flex items-center justify-between pt-space-xs">
+<a class="inline-flex items-center gap-1 font-label-md text-label-md text-primary font-semibold hover:underline" href="#">
+<span class="material-symbols-outlined text-title-md">open_in_new</span>
+<span>View Ticket #TK-2041</span>
+</a>
+<div class="flex items-center gap-space-xs">
+<button class="px-space-sm py-1 rounded-lg bg-surface-container hover:bg-surface-container-high font-label-sm text-label-sm text-on-surface transition-colors" type="button">
+            Ignore Error
+          </button>
+<button class="px-space-sm py-1 rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm font-semibold hover:bg-primary transition-colors" type="button">
+            Retry Immediately
+          </button>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

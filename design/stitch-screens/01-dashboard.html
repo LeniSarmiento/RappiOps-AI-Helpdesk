@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><title>RappiOps Helpdesk</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-fixed":"#001d32","error-container":"#ffdad6","tertiary":"#006195","surface-dim":"#dcd9dd","primary-fixed-dim":"#ffb4a4","surface-container":"#f0edf1","primary":"#b41f00","tertiary-fixed":"#cde5ff","on-background":"#1b1b1e","primary-container":"#df2d06","tertiary-container":"#007abb","on-secondary-container":"#5e6572","surface-container-low":"#f6f2f7","outline-variant":"#e6bdb5","on-tertiary-fixed-variant":"#004a75","on-primary":"#ffffff","on-secondary-fixed":"#151c27","secondary-fixed":"#dce2f3","on-secondary":"#ffffff","tertiary-fixed-dim":"#95ccff","background":"#fbf8fc","inverse-primary":"#ffb4a4","surface-bright":"#fbf8fc","on-tertiary-container":"#fdfcff","surface-tint":"#b82000","inverse-on-surface":"#f3f0f4","on-primary-fixed":"#3e0500","secondary":"#585f6c","on-secondary-fixed-variant":"#404754","surface-variant":"#e4e1e6","on-error-container":"#93000a","outline":"#916f68","secondary-container":"#dce2f3","surface-container-highest":"#e4e1e6","surface-container-high":"#eae7eb","on-error":"#ffffff","on-primary-container":"#fffbff","inverse-surface":"#303033","on-primary-fixed-variant":"#8d1600","surface":"#fbf8fc","error":"#ba1a1a","primary-fixed":"#ffdad3","on-surface-variant":"#5d4039","on-surface":"#1b1b1e","on-tertiary":"#ffffff","surface-container-lowest":"#ffffff","secondary-fixed-dim":"#c0c7d6"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1rem","space-md":"1rem","space-xs":"0.25rem","space-sm":"0.5rem","margin":"1.5rem","space-lg":"1.5rem","space-xl":"2rem"},"fontFamily":{"label-sm":["Inter"],"body-lg":["Inter"],"headline-sm":["Plus Jakarta Sans"],"label-md":["Inter"],"title-md":["Inter"],"headline-lg":["Plus Jakarta Sans"],"body-sm":["Inter"],"headline-md":["Plus Jakarta Sans"],"label-lg":["Inter"],"title-lg":["Inter"],"body-md":["Inter"],"headline-lg-mobile":["Plus Jakarta Sans"]},"fontSize":{"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"600"}],"body-lg":["15px",{"lineHeight":"24px","fontWeight":"400"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","fontWeight":"500"}],"title-md":["14px",{"lineHeight":"20px","fontWeight":"600"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-sm":["13px",{"lineHeight":"18px","fontWeight":"400"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"label-lg":["13px",{"lineHeight":"18px","fontWeight":"500"}],"title-lg":["16px",{"lineHeight":"24px","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-lg-mobile":["24px",{"lineHeight":"32px","letterSpacing":"-0.02em","fontWeight":"700"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface"><aside class="fixed left-0 top-0 h-full w-60 bg-surface-container-lowest border-r border-surface-variant z-50 flex flex-col justify-between py-space-lg"><div class="px-space-md"><div class="flex items-center gap-space-sm px-space-sm mb-space-xl"><div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-title-lg">support_agent</span></div><span class="font-title-lg text-title-lg text-on-surface tracking-tight">RappiOps Helpdesk</span></div><nav class="flex flex-col gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-bold"><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg transition-colors bg-primary-container text-on-primary-container font-bold" data-path="dashboard" href="#"><span class="material-symbols-outlined text-title-lg">dashboard</span><span>Dashboard</span></a><a class="flex items-center justify-between px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="tickets-inbox" href="#"><span class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-title-lg">inbox</span><span>Tickets Inbox</span></span><span class="px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">12</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="submit-and-webhook" href="#"><span class="material-symbols-outlined text-title-lg">webhook</span><span>Submit &amp; Webhook</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="automations" href="#"><span class="material-symbols-outlined text-title-lg">bolt</span><span>Automations</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="system-logs" href="#"><span class="material-symbols-outlined text-title-lg">terminal</span><span>System Logs</span></a></nav></div><div class="px-space-md"><div class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container-low"><div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-md text-label-md">CM</div><div class="flex flex-col min-w-0"><span class="font-title-md text-title-md text-on-surface truncate">Carlos Méndez</span><span class="font-label-sm text-label-sm text-on-surface-variant">Ops Admin</span></div></div></div></aside><div class="pl-60"><header class="fixed top-0 left-60 right-0 h-16 bg-surface-container-lowest border-b border-surface-variant z-40 px-space-lg flex items-center justify-between gap-space-md"><div class="flex-1 max-w-md relative"><span class="material-symbols-outlined text-on-surface-variant absolute left-space-sm top-1/2 -translate-y-1/2 text-title-lg">search</span><input class="w-full pl-9 pr-space-md py-space-xs bg-surface-container-low rounded-lg border border-surface-variant font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary" placeholder="Search tickets, IDs, or merchants..." type="text"/></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-full bg-surface-container-low border border-surface-variant font-label-md text-label-md text-on-surface"><span class="w-2 h-2 rounded-full bg-tertiary-container"></span><span>Workers: Online</span></div><button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary font-label-lg text-label-lg transition-colors" type="button"><span class="material-symbols-outlined text-title-md">add</span><span>New Ticket</span></button><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrA0Epic2R-XsG5kIgyzPKilEeXU82K53M1K0oOOkHlFYwa2m5Z0mfxpiItTTfLD20U_iGbetZcz9WvYqIIfqawCVt0kG59KzibvfnETZr06DdRWstWMmkMr7gjVTeD-LQ5wyE_8g98VsxMvQ7NIRMvVuWFiwDGKxXDT1C2e5fOYLv4YDgiH6FHRu2HYj9ESYyD9_7aMb1mb47XPxk6IJzC0JIJOSvrV3R9GYEyFNIZNCV5THm4KdWoTHgU"/></div></header><main class="relative pt-16 bg-surface min-h-screen w-full px-space-lg"><div class="flex flex-col w-full py-space-lg">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-space-md hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Open Tickets</span>
+<div class="w-8 h-8 rounded-lg bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-title-md">confirmation_number</span>
+</div>
+</div>
+<div class="flex items-baseline justify-between gap-space-sm">
+<span class="font-headline-lg text-headline-lg text-on-surface tabular-nums">48</span>
+<span class="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm tabular-nums">
+<span class="material-symbols-outlined text-label-sm">trending_down</span>
+          -4.2% vs last wk
+        </span>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-space-md hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">SLA Compliance</span>
+<div class="w-8 h-8 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-title-md">verified</span>
+</div>
+</div>
+<div class="flex items-baseline justify-between gap-space-sm">
+<span class="font-headline-lg text-headline-lg text-on-surface tabular-nums">94.2%</span>
+<span class="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm tabular-nums">
+<span class="material-symbols-outlined text-label-sm">trending_up</span>
+          +1.8%
+        </span>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-space-md hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Avg First Response</span>
+<div class="w-8 h-8 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-title-md">timer</span>
+</div>
+</div>
+<div class="flex items-baseline justify-between gap-space-sm">
+<span class="font-headline-lg text-headline-lg text-on-surface tabular-nums">14m</span>
+<span class="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm tabular-nums">
+<span class="material-symbols-outlined text-label-sm">bolt</span>
+          -2m
+        </span>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-space-md hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">AI Auto-Routed Today</span>
+<div class="w-8 h-8 rounded-lg bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+</div>
+<div class="flex items-baseline justify-between gap-space-sm">
+<span class="font-headline-lg text-headline-lg text-on-surface tabular-nums">126</span>
+<span class="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm tabular-nums">
+<span class="material-symbols-outlined text-label-sm">trending_up</span>
+          +18.4%
+        </span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg mt-space-lg">
+<div class="lg:col-span-8 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm mb-space-lg">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Tickets Volume vs. SLA Breaches (Last 7 Days)</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">Daily automated &amp; manual triage throughput</p>
+</div>
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Ticket Volume</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-surface-container-highest"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">SLA Breaches</span>
+</div>
+</div>
+</div>
+<div class="relative w-full h-64 flex flex-col justify-end">
+<div class="absolute inset-0 flex flex-col justify-between pointer-events-none pb-6">
+<div class="flex items-center gap-space-sm w-full">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums w-7 text-right">200</span>
+<div class="flex-1 h-px bg-surface-container-high"></div>
+</div>
+<div class="flex items-center gap-space-sm w-full">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums w-7 text-right">150</span>
+<div class="flex-1 h-px bg-surface-container-high"></div>
+</div>
+<div class="flex items-center gap-space-sm w-full">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums w-7 text-right">100</span>
+<div class="flex-1 h-px bg-surface-container-high"></div>
+</div>
+<div class="flex items-center gap-space-sm w-full">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums w-7 text-right">50</span>
+<div class="flex-1 h-px bg-surface-container-high"></div>
+</div>
+<div class="flex items-center gap-space-sm w-full">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums w-7 text-right">0</span>
+<div class="flex-1 h-px bg-surface-container-high"></div>
+</div>
+</div>
+<div class="relative z-10 flex items-end justify-between gap-space-sm pl-9 pr-space-sm h-full pt-2 pb-6">
+<div class="flex-1 flex flex-col items-center h-full justify-end group">
+<div class="w-full max-w-[44px] flex items-end justify-center gap-1 h-full">
+<div class="w-1/2 bg-primary-container rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 68%;" title="Mon: 136 Tickets"></div>
+<div class="w-1/2 bg-surface-container-highest rounded-t-md transition-all duration-300 group-hover:bg-secondary-fixed-dim" style="height: 6%;" title="Mon: 12 Breaches"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-space-sm">Mon</span>
+</div>
+<div class="flex-1 flex flex-col items-center h-full justify-end group">
+<div class="w-full max-w-[44px] flex items-end justify-center gap-1 h-full">
+<div class="w-1/2 bg-primary-container rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 82%;" title="Tue: 164 Tickets"></div>
+<div class="w-1/2 bg-surface-container-highest rounded-t-md transition-all duration-300 group-hover:bg-secondary-fixed-dim" style="height: 9%;" title="Tue: 18 Breaches"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-space-sm">Tue</span>
+</div>
+<div class="flex-1 flex flex-col items-center h-full justify-end group">
+<div class="w-full max-w-[44px] flex items-end justify-center gap-1 h-full">
+<div class="w-1/2 bg-primary-container rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 74%;" title="Wed: 148 Tickets"></div>
+<div class="w-1/2 bg-surface-container-highest rounded-t-md transition-all duration-300 group-hover:bg-secondary-fixed-dim" style="height: 5%;" title="Wed: 10 Breaches"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-space-sm">Wed</span>
+</div>
+<div class="flex-1 flex flex-col items-center h-full justify-end group">
+<div class="w-full max-w-[44px] flex items-end justify-center gap-1 h-full">
+<div class="w-1/2 bg-primary-container rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 91%;" title="Thu: 182 Tickets"></div>
+<div class="w-1/2 bg-surface-container-highest rounded-t-md transition-all duration-300 group-hover:bg-secondary-fixed-dim" style="height: 11%;" title="Thu: 22 Breaches"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-space-sm">Thu</span>
+</div>
+<div class="flex-1 flex flex-col items-center h-full justify-end group">
+<div class="w-full max-w-[44px] flex items-end justify-center gap-1 h-full">
+<div class="w-1/2 bg-primary-container rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 86%;" title="Fri: 172 Tickets"></div>
+<div class="w-1/2 bg-surface-container-highest rounded-t-md transition-all duration-300 group-hover:bg-secondary-fixed-dim" style="height: 7%;" title="Fri: 14 Breaches"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-space-sm">Fri</span>
+</div>
+<div class="flex-1 flex flex-col items-center h-full justify-end group">
+<div class="w-full max-w-[44px] flex items-end justify-center gap-1 h-full">
+<div class="w-1/2 bg-primary-container rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 54%;" title="Sat: 108 Tickets"></div>
+<div class="w-1/2 bg-surface-container-highest rounded-t-md transition-all duration-300 group-hover:bg-secondary-fixed-dim" style="height: 4%;" title="Sat: 8 Breaches"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-space-sm">Sat</span>
+</div>
+<div class="flex-1 flex flex-col items-center h-full justify-end group">
+<div class="w-full max-w-[44px] flex items-end justify-center gap-1 h-full">
+<div class="w-1/2 bg-primary-container rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 63%;" title="Sun: 126 Tickets"></div>
+<div class="w-1/2 bg-surface-container-highest rounded-t-md transition-all duration-300 group-hover:bg-secondary-fixed-dim" style="height: 3%;" title="Sun: 6 Breaches"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-space-sm">Sun</span>
+</div>
+</div>
+</div>
+</div>
+<div class="lg:col-span-4 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary-container text-title-lg" style="font-variation-settings: 'FILL' 1;">warning</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Priority &amp; Escalation Alerts</h2>
+</div>
+<span class="px-space-sm py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm tabular-nums">3 Urgent</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<div class="p-space-md rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors flex flex-col gap-space-xs cursor-pointer">
+<div class="flex items-center justify-between gap-space-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">#RO-4819</span>
+<span class="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm tabular-nums sla-countdown" data-seconds="765">
+<span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></span>
+              00:12:45 left
+            </span>
+</div>
+<p class="font-title-md text-title-md text-on-surface truncate">Farmacias del Ahorro — POS Settlement Timeout</p>
+<div class="flex items-center justify-between mt-space-xs">
+<span class="px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">P0 Critical</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Payments API</span>
+</div>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors flex flex-col gap-space-xs cursor-pointer">
+<div class="flex items-center justify-between gap-space-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">#RO-4814</span>
+<span class="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm tabular-nums sla-countdown" data-seconds="1450">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+              00:24:10 left
+            </span>
+</div>
+<p class="font-title-md text-title-md text-on-surface truncate">McDonald's Bogotá — Courier Dispatch Sync Fail</p>
+<div class="flex items-center justify-between mt-space-xs">
+<span class="px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">P1 High</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Logistics</span>
+</div>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors flex flex-col gap-space-xs cursor-pointer">
+<div class="flex items-center justify-between gap-space-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">#RO-4808</span>
+<span class="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm tabular-nums sla-countdown" data-seconds="2490">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+              00:41:30 left
+            </span>
+</div>
+<p class="font-title-md text-title-md text-on-surface truncate">Chedraui Selecto — Webhook 502 Bad Gateway</p>
+<div class="flex items-center justify-between mt-space-xs">
+<span class="px-space-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">P1 High</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">App Bug</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm mt-space-lg">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm mb-space-md">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Recent Automated Tickets</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">Live feed of AI-classified and auto-assigned operational requests</p>
+</div>
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-lg text-label-lg transition-colors self-start sm:self-auto" type="button">
+<span>View All Tickets</span>
+<span class="material-symbols-outlined text-title-md">arrow_forward</span>
+</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-space-sm px-space-md rounded-l-lg">Ticket ID</th>
+<th class="py-space-sm px-space-md">Merchant Name</th>
+<th class="py-space-sm px-space-md">Source</th>
+<th class="py-space-sm px-space-md">AI Category</th>
+<th class="py-space-sm px-space-md">Assigned Agent</th>
+<th class="py-space-sm px-space-md rounded-r-lg text-right">SLA Timer</th>
+</tr>
+</thead>
+<tbody class="font-body-md text-body-md text-on-surface">
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-space-md px-space-md font-title-md text-title-md text-primary tabular-nums">#RO-4821</td>
+<td class="py-space-md px-space-md font-title-md text-title-md">Starbucks México</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-label-sm">webhook</span>
+                Webhook
+              </span>
+</td>
+<td class="py-space-md px-space-md">
+<span class="px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">Payments</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-7 h-7 rounded-full bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center font-label-sm text-label-sm">VR</div>
+<span class="font-body-sm text-body-sm">Valeria Rojas</span>
+</div>
+</td>
+<td class="py-space-md px-space-md text-right">
+<span class="inline-flex items-center px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm tabular-nums">01:42:18 left</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-space-md px-space-md font-title-md text-title-md text-primary tabular-nums">#RO-4820</td>
+<td class="py-space-md px-space-md font-title-md text-title-md">Carulla FreshMarket</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-label-sm">language</span>
+                Web
+              </span>
+</td>
+<td class="py-space-md px-space-md">
+<span class="px-space-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">Logistics</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-7 h-7 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant flex items-center justify-center font-label-sm text-label-sm">DS</div>
+<span class="font-body-sm text-body-sm">Diego Silva</span>
+</div>
+</td>
+<td class="py-space-md px-space-md text-right">
+<span class="inline-flex items-center px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm tabular-nums">02:15:04 left</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-space-md px-space-md font-title-md text-title-md text-primary tabular-nums">#RO-4818</td>
+<td class="py-space-md px-space-md font-title-md text-title-md">OXXO Express</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-label-sm">webhook</span>
+                Webhook
+              </span>
+</td>
+<td class="py-space-md px-space-md">
+<span class="px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">App Bug</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-7 h-7 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-sm text-label-sm">MG</div>
+<span class="font-body-sm text-body-sm">Mateo Gómez</span>
+</div>
+</td>
+<td class="py-space-md px-space-md text-right">
+<span class="inline-flex items-center px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm tabular-nums">00:54:22 left</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-space-md px-space-md font-title-md text-title-md text-primary tabular-nums">#RO-4817</td>
+<td class="py-space-md px-space-md font-title-md text-title-md">Subway Miraflores</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-label-sm">language</span>
+                Web
+              </span>
+</td>
+<td class="py-space-md px-space-md">
+<span class="px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">Payments</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-7 h-7 rounded-full bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center font-label-sm text-label-sm">AL</div>
+<span class="font-body-sm text-body-sm">Ana Lucía</span>
+</div>
+</td>
+<td class="py-space-md px-space-md text-right">
+<span class="inline-flex items-center px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm tabular-nums">03:08:45 left</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-space-md px-space-md font-title-md text-title-md text-primary tabular-nums">#RO-4816</td>
+<td class="py-space-md px-space-md font-title-md text-title-md">Burger King Zona T</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-label-sm">webhook</span>
+                Webhook
+              </span>
+</td>
+<td class="py-space-md px-space-md">
+<span class="px-space-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">Logistics</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-7 h-7 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant flex items-center justify-center font-label-sm text-label-sm">CM</div>
+<span class="font-body-sm text-body-sm">Carlos Méndez</span>
+</div>
+</td>
+<td class="py-space-md px-space-md text-right">
+<span class="inline-flex items-center px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm tabular-nums">01:19:30 left</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<script>
+  (function () {
+    const countdowns = document.querySelectorAll('.sla-countdown');
+    if (!countdowns.length) return;
+
+    setInterval(() => {
+      countdowns.forEach((el) => {
+        let secs = parseInt(el.getAttribute('data-seconds'), 10);
+        if (isNaN(secs) || secs <= 0) return;
+        secs -= 1;
+        el.setAttribute('data-seconds', secs);
+        const h = String(Math.floor(secs / 3600)).padStart(2, '0');
+        const m = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
+        const s = String(secs % 60).padStart(2, '0');
+        const dot = el.querySelector('span');
+        el.textContent = '';
+        if (dot) el.appendChild(dot);
+        el.appendChild(document.createTextNode(' ' + h + ':' + m + ':' + s + ' left'));
+      });
+    }, 1000);
+  })();
+</script></main></div></body></html>

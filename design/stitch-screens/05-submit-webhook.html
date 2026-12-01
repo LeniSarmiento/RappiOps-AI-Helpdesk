@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><title>RappiOps Helpdesk</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-surface":"#1b1b1e","on-tertiary-container":"#fdfcff","surface-container":"#f0edf1","inverse-on-surface":"#f3f0f4","surface":"#fbf8fc","inverse-primary":"#ffb4a4","surface-variant":"#e4e1e6","tertiary-container":"#007abb","tertiary":"#006195","on-secondary-fixed-variant":"#404754","secondary-fixed-dim":"#c0c7d6","tertiary-fixed":"#cde5ff","tertiary-fixed-dim":"#95ccff","outline-variant":"#e6bdb5","outline":"#916f68","on-secondary-fixed":"#151c27","on-secondary":"#ffffff","primary-container":"#df2d06","on-primary-container":"#fffbff","error":"#ba1a1a","background":"#fbf8fc","on-background":"#1b1b1e","on-primary":"#ffffff","secondary-container":"#dce2f3","primary":"#b41f00","surface-container-low":"#f6f2f7","surface-container-lowest":"#ffffff","surface-tint":"#b82000","on-tertiary":"#ffffff","on-tertiary-fixed":"#001d32","on-error":"#ffffff","inverse-surface":"#303033","on-tertiary-fixed-variant":"#004a75","on-secondary-container":"#5e6572","secondary-fixed":"#dce2f3","on-primary-fixed":"#3e0500","primary-fixed":"#ffdad3","surface-container-highest":"#e4e1e6","surface-bright":"#fbf8fc","on-error-container":"#93000a","on-surface-variant":"#5d4039","primary-fixed-dim":"#ffb4a4","error-container":"#ffdad6","secondary":"#585f6c","surface-dim":"#dcd9dd","on-primary-fixed-variant":"#8d1600","surface-container-high":"#eae7eb"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xl":"2rem","margin":"1.5rem","space-md":"1rem","space-xs":"0.25rem","gutter":"1rem","space-sm":"0.5rem","space-lg":"1.5rem"},"fontFamily":{"headline-lg":["Plus Jakarta Sans"],"label-sm":["Inter"],"body-sm":["Inter"],"body-md":["Inter"],"label-lg":["Inter"],"title-lg":["Inter"],"headline-lg-mobile":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"title-md":["Inter"],"headline-md":["Plus Jakarta Sans"],"label-md":["Inter"],"body-lg":["Inter"]},"fontSize":{"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"600"}],"body-sm":["13px",{"lineHeight":"18px","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"label-lg":["13px",{"lineHeight":"18px","fontWeight":"500"}],"title-lg":["16px",{"lineHeight":"24px","fontWeight":"600"}],"headline-lg-mobile":["24px",{"lineHeight":"32px","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"title-md":["14px",{"lineHeight":"20px","fontWeight":"600"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","fontWeight":"500"}],"body-lg":["15px",{"lineHeight":"24px","fontWeight":"400"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface"><aside class="fixed left-0 top-0 h-full w-60 bg-surface-container-lowest border-r border-surface-variant z-50 flex flex-col justify-between py-space-lg"><div class="px-space-md"><div class="flex items-center gap-space-sm px-space-sm mb-space-xl"><div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-title-lg">support_agent</span></div><span class="font-title-lg text-title-lg text-on-surface tracking-tight">RappiOps Helpdesk</span></div><nav class="flex flex-col gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-semibold"><a class="flex items-center justify-between px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="operations-dashboard" href="#">Dashboard</a><a class="flex items-center justify-between px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="tickets-inbox" href="#"><span>Tickets Inbox</span><span class="px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">12</span></a><a class="flex items-center justify-between px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary-container font-semibold shadow-sm transition-colors" data-path="submit-and-webhook" href="#">Submit &amp; Webhook</a><a class="flex items-center justify-between px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="automation-rules-and-sla-settings" href="#">Automations</a><a class="flex items-center justify-between px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="background-jobs-and-automation-logs" href="#">System Logs</a></nav></div><div class="px-space-md"><div class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container-low"><div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-md text-label-md font-semibold">CM</div><div class="flex flex-col min-w-0"><span class="font-title-md text-title-md text-on-surface truncate">Carlos Méndez</span><span class="font-label-sm text-label-sm text-on-surface-variant">Ops Admin</span></div></div></div></aside><div class="pl-60"><header class="fixed top-0 left-60 right-0 h-16 bg-surface-container-lowest border-b border-surface-variant z-40 px-space-lg flex items-center justify-between gap-space-md"><div class="flex-1 max-w-md relative"><span class="material-symbols-outlined text-on-surface-variant absolute left-space-sm top-1/2 -translate-y-1/2 text-title-lg pointer-events-none">search</span><input class="w-full pl-9 pr-space-md py-space-xs bg-surface-container-low rounded-lg border border-surface-variant font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary" placeholder="Search tickets, IDs, or merchants..." type="text"/></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-full bg-surface-container-low border border-surface-variant font-label-md text-label-md text-on-surface"><span class="w-2 h-2 rounded-full bg-tertiary-container"></span><span>Workers: Online</span></div><button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary font-label-lg text-label-lg transition-colors" type="button"><span class="material-symbols-outlined text-title-md">add</span><span>New Ticket</span></button><img alt="Carlos Méndez profile photo" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrA0Epic2R-XsG5kIgyzPKilEeXU82K53M1K0oOOkHlFYwa2m5Z0mfxpiItTTfLD20U_iGbetZcz9WvYqIIfqawCVt0kG59KzibvfnETZr06DdRWstWMmkMr7gjVTeD-LQ5wyE_8g98VsxMvQ7NIRMvVuWFiwDGKxXDT1C2e5fOYLv4YDgiH6FHRu2HYj9ESYyD9_7aMb1mb47XPxk6IJzC0JIJOSvrV3R9GYEyFNIZNCV5THm4KdWoTHgU"/></div></header><main class="relative pt-16 bg-surface min-h-screen w-full px-space-lg"><div class="flex flex-col w-full pb-space-xl">
+<!-- Top Breadcrumb & Actions Bar -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm py-space-sm mb-space-sm">
+<div class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant">
+<a class="hover:text-primary transition-colors flex items-center gap-1" href="#">
+<span class="material-symbols-outlined text-[16px]">domain</span>
+<span>Helpdesk</span>
+</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span>Ticket Intake &amp; Simulator</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="font-semibold text-on-surface">Webhook Simulator</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<a class="flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-lg text-label-lg shadow-sm transition-all group" href="#">
+<span class="material-symbols-outlined text-title-md text-primary group-hover:scale-110 transition-transform">menu_book</span>
+<span>Webhook API Docs</span>
+</a>
+<button class="flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg shadow-sm transition-all" id="reset-editor-btn" type="button">
+<span class="material-symbols-outlined text-title-md">restart_alt</span>
+<span>Reset Editor</span>
+</button>
+</div>
+</div>
+<!-- Page Header Title Area -->
+<div class="flex flex-col gap-1 mb-space-lg">
+<div class="flex items-center gap-space-sm">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Ticket Intake &amp; Webhook Simulator</h1>
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm uppercase tracking-wider">v4.2 Engine</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
+      Test real-time event ingestion pipelines, simulate third-party merchant telemetry webhooks, or trigger end-to-end IT incident routing under stress.
+    </p>
+</div>
+<!-- Dual Tab Selector -->
+<div class="flex items-center gap-space-xs mb-space-lg bg-surface-container-low p-1.5 rounded-xl w-fit shadow-inner">
+<button class="flex items-center gap-2 px-space-lg py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" type="button">
+<span class="material-symbols-outlined text-title-md">contact_support</span>
+<span>Merchant Web Form</span>
+</button>
+<button class="flex items-center gap-2 px-space-lg py-space-sm rounded-lg bg-surface-container-lowest text-on-surface font-title-md text-title-md shadow-sm transition-all relative" type="button">
+<span class="material-symbols-outlined text-title-md text-primary">bolt</span>
+<span>Webhook Simulator</span>
+<span class="absolute bottom-0 left-space-md right-space-md h-0.5 bg-primary-container rounded-full"></span>
+</button>
+</div>
+<!-- Main Grid: 2-Column Split Workspace -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- LEFT PANEL: Webhook Configuration & IDE (approx 62% = 7 of 12 cols on desktop) -->
+<div class="lg:col-span-7 flex flex-col gap-space-lg">
+<!-- Preset Scenarios Ribbon -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Preset Test Scenarios</span>
+<span class="font-label-sm text-label-sm text-tertiary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">auto_awesome</span> OpsGPT Ready
+          </span>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm" id="scenario-selector">
+<!-- Active scenario -->
+<button class="scenario-btn flex items-center gap-2 px-space-md py-2 rounded-lg bg-primary-fixed text-on-primary-fixed-variant font-label-lg text-label-lg shadow-sm transition-all ring-2 ring-primary-container" data-scenario="payment" type="button">
+<span class="material-symbols-outlined text-primary-container text-title-md">credit_card_off</span>
+<span class="font-semibold">Payment Gateway Error</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-error-container text-on-error-container">P0 Critical</span>
+</button>
+<button class="scenario-btn flex items-center gap-2 px-space-md py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-lg text-label-lg transition-all" data-scenario="courier" type="button">
+<span class="material-symbols-outlined text-on-surface-variant text-title-md">two_wheeler</span>
+<span>Courier App Crash</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-secondary-container text-on-secondary-fixed">P1 High</span>
+</button>
+<button class="scenario-btn flex items-center gap-2 px-space-md py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-lg text-label-lg transition-all" data-scenario="kitchen" type="button">
+<span class="material-symbols-outlined text-on-surface-variant text-title-md">countertops</span>
+<span>Order Stuck at Kitchen</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-secondary-container text-on-secondary-fixed">P1 High</span>
+</button>
+<button class="scenario-btn flex items-center gap-2 px-space-md py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-lg text-label-lg transition-all" data-scenario="pos" type="button">
+<span class="material-symbols-outlined text-on-surface-variant text-title-md">sync_problem</span>
+<span>POS Menu Sync Timeout</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-surface-container-highest text-on-surface-variant">P2 Medium</span>
+</button>
+</div>
+</div>
+<!-- Webhook Configuration Bar -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center gap-space-sm">
+<span class="px-3 py-1.5 rounded-lg bg-tertiary-container text-on-tertiary-container font-title-md text-title-md text-center font-bold tracking-wider">
+          POST
+        </span>
+<div class="flex-1 flex items-center justify-between bg-surface-container-low px-space-md py-1.5 rounded-lg min-w-0">
+<span class="font-body-md text-body-md text-on-surface font-mono truncate select-all" id="target-url">
+            https://api.rappiops.internal/v1/webhooks/ingest
+          </span>
+<button class="ml-2 text-on-surface-variant hover:text-on-surface transition-colors p-1" onclick="navigator.clipboard?.writeText('https://api.rappiops.internal/v1/webhooks/ingest')" title="Copy Endpoint" type="button">
+<span class="material-symbols-outlined text-title-md">content_copy</span>
+</button>
+</div>
+<div class="relative group">
+<button class="flex items-center justify-between gap-1.5 px-space-md py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-lg text-label-lg transition-colors whitespace-nowrap w-full" type="button">
+<span class="material-symbols-outlined text-title-md text-secondary">tune</span>
+<span>Headers <span class="bg-surface-variant px-1.5 py-0.5 rounded-full text-label-sm font-semibold ml-0.5">3</span></span>
+<span class="material-symbols-outlined text-[16px]">expand_more</span>
+</button>
+<!-- Hover headers popover tooltip -->
+<div class="absolute right-0 top-full mt-1 hidden group-hover:flex flex-col bg-inverse-surface text-inverse-on-surface p-space-md rounded-lg shadow-xl text-label-sm font-mono z-20 min-w-[280px]">
+<div class="flex justify-between py-0.5"><span class="text-tertiary-fixed-dim">Content-Type:</span><span>application/json</span></div>
+<div class="flex justify-between py-0.5"><span class="text-tertiary-fixed-dim">X-Rappi-Signature:</span><span>sha256=d8a4...</span></div>
+<div class="flex justify-between py-0.5"><span class="text-tertiary-fixed-dim">X-Environment:</span><span>sandbox-v4</span></div>
+</div>
+</div>
+</div>
+<!-- Dark-Themed Code/JSON Editor Window -->
+<div class="rounded-xl overflow-hidden shadow-md flex flex-col bg-[#161619] text-[#E4E1E6]">
+<!-- Editor Toolbar / Window Title Bar -->
+<div class="bg-[#1f1f23] px-space-md py-space-sm flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-full bg-[#FF5F56] inline-block"></span>
+<span class="w-3 h-3 rounded-full bg-[#FFBD2E] inline-block"></span>
+<span class="w-3 h-3 rounded-full bg-[#27C93F] inline-block"></span>
+</div>
+<div class="h-4 w-[1px] bg-neutral-700 mx-1"></div>
+<div class="flex items-center gap-1.5 px-space-sm py-1 bg-[#28282e] rounded-md text-[12px] font-mono text-white">
+<span class="material-symbols-outlined text-[14px] text-primary-container">data_object</span>
+<span>payload.json</span>
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container ml-1"></span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="flex items-center gap-1 px-2.5 py-1 rounded hover:bg-[#2e2e36] text-[12px] text-neutral-300 font-label-sm transition-colors" id="format-json-btn" type="button">
+<span class="material-symbols-outlined text-[14px]">cleaning_services</span>
+<span>Format JSON</span>
+</button>
+<button class="flex items-center gap-1 px-2.5 py-1 rounded hover:bg-[#2e2e36] text-[12px] text-neutral-300 font-label-sm transition-colors" id="copy-json-btn" type="button">
+<span class="material-symbols-outlined text-[14px]">content_copy</span>
+<span>Copy</span>
+</button>
+</div>
+</div>
+<!-- Code Content Area with Line Numbers & Colored Syntax Highlighting -->
+<div class="flex font-mono text-[13px] leading-relaxed p-space-md overflow-x-auto select-text">
+<!-- Line Numbers -->
+<div aria-hidden="true" class="select-none text-neutral-600 text-right pr-space-md flex flex-col font-mono text-[13px] leading-relaxed">
+<span>01</span>
+<span>02</span>
+<span>03</span>
+<span>04</span>
+<span>05</span>
+<span>06</span>
+<span>07</span>
+<span>08</span>
+<span>09</span>
+<span>10</span>
+<span>11</span>
+<span>12</span>
+<span>13</span>
+<span>14</span>
+<span>15</span>
+</div>
+<!-- Highlighted JSON Body -->
+<div class="flex-1 text-[#d4d4d8] font-mono text-[13px] leading-relaxed" id="code-canvas">
+<div><span class="text-neutral-400">{</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"event"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"merchant.payment_failed"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"timestamp"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"2025-05-18T14:32:00.104Z"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"merchant_id"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"MKT-84920"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"merchant_name"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"Farmacias del Ahorro - Flagship"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"order_id"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"ORD-9938210"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"error_code"</span><span class="text-neutral-400">: </span><span class="text-[#fca5a5]">"SPEI_GATEWAY_TIMEOUT_504"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"amount"</span><span class="text-neutral-400">: </span><span class="text-[#c084fc]">1420.50</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"currency"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"MXN"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"payment_gateway"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"BBVA_SPEI_DIRECT"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"metadata"</span><span class="text-neutral-400">: {</span></div>
+<div class="pl-8"><span class="text-[#7dd3fc]">"retry_count"</span><span class="text-neutral-400">: </span><span class="text-[#c084fc]">3</span><span class="text-neutral-400">,</span></div>
+<div class="pl-8"><span class="text-[#7dd3fc]">"pos_terminal"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"TERM-04"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-8"><span class="text-[#7dd3fc]">"courier_dispatched"</span><span class="text-neutral-400">: </span><span class="text-[#fdba74]">true</span></div>
+<div class="pl-4"><span class="text-neutral-400">}</span></div>
+<div><span class="text-neutral-400">}</span></div>
+</div>
+</div>
+<div class="bg-[#19191d] px-space-md py-1.5 flex items-center justify-between text-[11px] text-neutral-400 font-mono">
+<span>UTF-8 • JSON • 392 Bytes</span>
+<span class="flex items-center gap-1 text-tertiary-fixed-dim">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Schema Validated against OpenAPI 3.1
+          </span>
+</div>
+</div>
+<!-- Action Bar Below Editor -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md pt-1">
+<div class="flex items-center gap-space-sm">
+<button class="flex items-center gap-2 px-space-xl py-3 rounded-lg bg-primary-container text-on-primary font-headline-sm text-title-md hover:bg-primary transition-all shadow-md active:scale-95 group" id="trigger-btn" type="button">
+<span class="material-symbols-outlined text-title-lg group-hover:rotate-12 transition-transform">send</span>
+<span>Trigger Webhook Event</span>
+</button>
+<button class="flex items-center gap-1.5 px-space-md py-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-lg text-label-lg transition-colors" type="button">
+<span class="material-symbols-outlined text-title-md text-on-surface-variant">fact_check</span>
+<span>Validate Schema</span>
+</button>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant max-w-xs">
+<span class="material-symbols-outlined text-[18px] text-tertiary shrink-0">psychology</span>
+<span class="font-body-sm text-body-sm leading-tight text-on-secondary-container">
+            Simulated events route through <span class="font-semibold text-on-surface">OpsGPT-v4</span> classifier in sandbox.
+          </span>
+</div>
+</div>
+<!-- Live Dispatch Metrics mini-strip -->
+<div class="grid grid-cols-3 gap-space-sm bg-surface-container-low p-space-md rounded-xl">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Simulator Ingest Cap</span>
+<span class="font-title-lg text-title-lg text-on-surface font-semibold font-mono">500 req/min</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Avg Dispatch Latency</span>
+<span class="font-title-lg text-title-lg text-tertiary font-semibold font-mono">94ms</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Pipeline Health</span>
+<span class="font-title-lg text-title-lg text-on-surface flex items-center gap-1.5 font-semibold">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span> 99.98%
+          </span>
+</div>
+</div>
+</div>
+<!-- RIGHT PANEL: Live Response Inspector (approx 38% = 5 of 12 cols on desktop) -->
+<div class="lg:col-span-5 flex flex-col gap-space-md">
+<!-- Main Response Inspector Card -->
+<div class="bg-surface-container-lowest rounded-xl shadow-md p-space-lg flex flex-col gap-space-lg relative overflow-hidden">
+<!-- Subtle Coral/Primary glow ambient accent at top right -->
+<div class="absolute -top-12 -right-12 w-32 h-32 bg-primary-fixed/40 rounded-full blur-2xl pointer-events-none"></div>
+<!-- Card Header -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-headline-sm">sensors</span>
+<h2 class="font-title-lg text-title-lg text-on-surface tracking-tight">Live Response Inspector</h2>
+</div>
+<span class="px-2 py-0.5 bg-surface-container rounded font-mono text-[11px] text-on-surface-variant">Stream: IDLE</span>
+</div>
+<!-- Status & Latency Banner -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-label-lg text-label-lg font-bold">
+<span class="w-2 h-2 rounded-full bg-emerald-600 animate-ping"></span>
+<span>202 Accepted</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Round-trip</span>
+<span class="font-mono text-label-md text-label-md font-semibold text-on-surface">118ms</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Ingested at</span>
+<div class="font-label-md text-label-md text-on-surface font-mono">14:32:01 UTC</div>
+</div>
+</div>
+<!-- Telemetry & Routing Details Grid -->
+<div class="flex flex-col gap-space-sm bg-surface-container-low p-space-md rounded-xl">
+<div class="flex items-center justify-between py-1 border-b border-surface-variant/40">
+<span class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">memory</span>
+<span>Worker Job ID</span>
+</span>
+<a class="font-mono text-label-md text-label-md text-tertiary font-semibold hover:underline flex items-center gap-1" href="#">
+<span>#JOB-88415</span>
+<span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</a>
+</div>
+<div class="flex items-center justify-between py-1 border-b border-surface-variant/40">
+<span class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">confirmation_number</span>
+<span>Queued Ticket</span>
+</span>
+<a class="font-mono text-label-md text-label-md text-primary font-bold hover:underline flex items-center gap-1" href="#">
+<span>#TK-2042</span>
+<span class="material-symbols-outlined text-[14px]">arrow_outward</span>
+</a>
+</div>
+<div class="flex items-center justify-between py-1 border-b border-surface-variant/40">
+<span class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">alt_route</span>
+<span>Queue Target</span>
+</span>
+<span class="font-mono text-label-sm text-label-sm text-on-surface bg-surface-container px-2 py-0.5 rounded">
+              urgent-notifications-queue
+            </span>
+</div>
+<div class="flex items-center justify-between py-1 border-b border-surface-variant/40">
+<span class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-tertiary">smart_toy</span>
+<span>AI Classifier</span>
+</span>
+<div class="flex items-center gap-1.5">
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm font-semibold">
+                Payments / SPEI Gateway
+              </span>
+<span class="font-mono text-[11px] text-emerald-600 font-bold">99.1%</span>
+</div>
+</div>
+<div class="flex items-center justify-between py-1">
+<span class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">support_agent</span>
+<span>Assigned Route</span>
+</span>
+<span class="font-title-md text-title-md text-on-surface font-semibold">
+              Tier 2 - Payments On-Call
+            </span>
+</div>
+</div>
+<!-- Response Body Payload Viewer -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase font-semibold text-on-surface-variant tracking-wider">HTTP Response Body</span>
+<span class="font-mono text-[11px] text-on-surface-variant">application/json</span>
+</div>
+<div class="bg-[#161619] text-[#e4e1e6] rounded-xl p-space-md font-mono text-[12px] leading-relaxed shadow-inner">
+<div><span class="text-neutral-400">{</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"status"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"accepted"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"job_id"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"job_88415_ingest"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"ticket_id"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"TK-2042"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"sla_timer_started"</span><span class="text-neutral-400">: </span><span class="text-[#c084fc]">"30m"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"pipeline"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"async_event_worker_v2"</span></div>
+<div><span class="text-neutral-400">}</span></div>
+</div>
+</div>
+<!-- Quick Action Navigations -->
+<div class="flex flex-col gap-space-sm pt-2">
+<a class="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-lg text-label-lg transition-colors font-semibold" href="#">
+<span class="material-symbols-outlined text-title-md">inbox</span>
+<span>View in Tickets Inbox</span>
+</a>
+<a class="flex items-center justify-center gap-1.5 text-on-surface-variant hover:text-tertiary font-label-md text-label-md transition-colors py-1" href="#">
+<span class="material-symbols-outlined text-[16px]">receipt_long</span>
+<span>Inspect Worker Logs in System Logs</span>
+</a>
+</div>
+</div>
+<!-- SLA Guardrail Alert Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-title-md">alarm_on</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface">P0 Active SLA Countdown</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+            Initial engineer response expected within <strong class="text-on-surface font-semibold">15 minutes</strong> for automated SPEI timeouts.
+          </span>
+<div class="w-full bg-surface-container h-1.5 rounded-full mt-2.5 overflow-hidden">
+<div class="bg-primary-container h-full rounded-full" style="width: 18%;"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    const triggerBtn = document.getElementById('trigger-btn');
+    const resetBtn = document.getElementById('reset-editor-btn');
+    const copyBtn = document.getElementById('copy-json-btn');
+    const formatBtn = document.getElementById('format-json-btn');
+    const scenarioBtns = document.querySelectorAll('.scenario-btn');
+
+    const scenarios = {
+      payment: {
+        code: `<div><span class="text-neutral-400">{</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"event"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"merchant.payment_failed"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"timestamp"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"2025-05-18T14:32:00.104Z"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"merchant_id"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"MKT-84920"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"merchant_name"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"Farmacias del Ahorro - Flagship"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"order_id"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"ORD-9938210"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"error_code"</span><span class="text-neutral-400">: </span><span class="text-[#fca5a5]">"SPEI_GATEWAY_TIMEOUT_504"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"amount"</span><span class="text-neutral-400">: </span><span class="text-[#c084fc]">1420.50</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"currency"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"MXN"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"payment_gateway"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"BBVA_SPEI_DIRECT"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"metadata"</span><span class="text-neutral-400">: {</span></div>
+<div class="pl-8"><span class="text-[#7dd3fc]">"retry_count"</span><span class="text-neutral-400">: </span><span class="text-[#c084fc]">3</span><span class="text-neutral-400">,</span></div>
+<div class="pl-8"><span class="text-[#7dd3fc]">"pos_terminal"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"TERM-04"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-8"><span class="text-[#7dd3fc]">"courier_dispatched"</span><span class="text-neutral-400">: </span><span class="text-[#fdba74]">true</span></div>
+<div class="pl-4"><span class="text-neutral-400">}</span></div>
+<div><span class="text-neutral-400">}</span></div>`
+      },
+      courier: {
+        code: `<div><span class="text-neutral-400">{</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"event"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"courier.telemetry_crash"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"courier_id"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"COUR-77192"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"device_os"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"Android 14 (OneUI 6)"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"assigned_order"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"ORD-449102"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"crash_signature"</span><span class="text-neutral-400">: </span><span class="text-[#fca5a5]">"SIGSEGV_MAPBOX_NAV_CRASH"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"location_lat"</span><span class="text-neutral-400">: </span><span class="text-[#c084fc]">19.4326</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"location_lng"</span><span class="text-neutral-400">: </span><span class="text-[#c084fc]">-99.1332</span></div>
+<div><span class="text-neutral-400">}</span></div>`
+      },
+      kitchen: {
+        code: `<div><span class="text-neutral-400">{</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"event"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"kds.prep_delay_breach"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"kitchen_id"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"DARK-KITCHEN-POLANCO-01"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"order_id"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"ORD-881290"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"delay_minutes"</span><span class="text-neutral-400">: </span><span class="text-[#c084fc]">34</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"courier_waiting"</span><span class="text-neutral-400">: </span><span class="text-[#fdba74]">true</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"escalation_flag"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"REASSIGN_OR_COMPENSATE"</span></div>
+<div><span class="text-neutral-400">}</span></div>`
+      },
+      pos: {
+        code: `<div><span class="text-neutral-400">{</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"event"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"pos.menu_catalog_sync_timeout"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"merchant_id"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"MKT-29001"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"pos_provider"</span><span class="text-neutral-400">: </span><span class="text-[#86efac]">"Oracle_Micros_Symphony"</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"timed_out_after_sec"</span><span class="text-neutral-400">: </span><span class="text-[#c084fc]">60</span><span class="text-neutral-400">,</span></div>
+<div class="pl-4"><span class="text-[#7dd3fc]">"retry_scheduled"</span><span class="text-neutral-400">: </span><span class="text-[#fdba74]">true</span></div>
+<div><span class="text-neutral-400">}</span></div>`
+      }
+    };
+
+    scenarioBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        scenarioBtns.forEach(b => {
+          b.classList.remove('bg-primary-fixed', 'text-on-primary-fixed-variant', 'ring-2', 'ring-primary-container');
+          b.classList.add('bg-surface-container-low', 'text-on-surface');
+        });
+        btn.classList.add('bg-primary-fixed', 'text-on-primary-fixed-variant', 'ring-2', 'ring-primary-container');
+        btn.classList.remove('bg-surface-container-low');
+
+        const key = btn.dataset.scenario;
+        if (scenarios[key]) {
+          document.getElementById('code-canvas').innerHTML = scenarios[key].code;
+        }
+      });
+    });
+
+    if (triggerBtn) {
+      triggerBtn.addEventListener('click', () => {
+        const origContent = triggerBtn.innerHTML;
+        triggerBtn.innerHTML = '<span class="material-symbols-outlined text-title-lg animate-spin">refresh</span><span>Dispatched...</span>';
+        triggerBtn.classList.add('opacity-75');
+
+        setTimeout(() => {
+          triggerBtn.innerHTML = '<span class="material-symbols-outlined text-title-lg text-white">check_circle</span><span>Event Queued!</span>';
+          setTimeout(() => {
+            triggerBtn.innerHTML = origContent;
+            triggerBtn.classList.remove('opacity-75');
+          }, 1500);
+        }, 600);
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        scenarioBtns[0].click();
+      });
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        copyBtn.innerText = 'Copied!';
+        setTimeout(() => {
+          copyBtn.innerHTML = '<span class="material-symbols-outlined text-[14px]">content_copy</span><span>Copy</span>';
+        }, 1200);
+      });
+    }
+
+    if (formatBtn) {
+      formatBtn.addEventListener('click', () => {
+        formatBtn.innerText = 'Formatted!';
+        setTimeout(() => {
+          formatBtn.innerHTML = '<span class="material-symbols-outlined text-[14px]">cleaning_services</span><span>Format JSON</span>';
+        }, 1000);
+      });
+    }
+  })();
+</script></main></div></body></html>

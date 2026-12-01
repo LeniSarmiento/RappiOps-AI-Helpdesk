@@ -1,0 +1,188 @@
+// ============================================================================
+// ESQUEMA DE BASE DE DATOS (Prisma ORM -> PostgreSQL)
+// Este archivo define todas las tablas de RappiOps Helpdesk.
+// Prisma lee este archivo y genera código TypeScript 100% tipado.
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ----------------------------------------------------------------------------
+// ENUMS (Valores fijos permitidos por el negocio)
+// ----------------------------------------------------------------------------
+
+enum UserRole {
+  ADMIN       // Configura reglas de automatización, SLA y reintenta jobs
+  SUPERVISOR  // Recibe alertas cuando un ticket vence su SLA (escalamiento)
+  AGENT       // Técnico operativo que atiende tickets asignados
+}
+
+enum TicketStatus {
+  NEW         // Recién ingresado (esperando worker de clasificación)
+  ASSIGNED    // Clasificado y asignado a un técnico
+  ESCALATED   // Venció el tiempo de SLA sin primera respuesta
+  RESOLVED    // Caso solucionado
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum TicketCategory {
+  PAYMENTS    // Liquidaciones y pagos a comercios aliados
+  LOGISTICS   // Pedidos retenidos, repartidores, rutas
+  APP_BUG     // Caídas o errores técnicos en la app
+  FRAUD       // Alertas de seguridad / contracargos
+  GENERAL     // Consultas generales
+}
+
+enum TicketSource {
+  WEB_FORM    // Enviado desde el formulario web de comercios
+  WEBHOOK     // Enviado automáticamente por otro microservicio/pasarela
+}
+
+enum JobStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  RETRYING
+}
+
+// ----------------------------------------------------------------------------
+// TABLAS PRINCIPALES
+// ----------------------------------------------------------------------------
+
+/// Técnicos, supervisores y administradores del equipo RappiOps
+model User {
+  id              String         @id @default(uuid())
+  name            String
+  email           String         @unique
+  role            UserRole       @default(AGENT)
+  specialty       TicketCategory @default(GENERAL) // Área que atiende este técnico
+  isAvailable     Boolean        @default(true)
+  avatarUrl       String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  assignedTickets Ticket[]       @relation("AssignedAgent")
+  messages        TicketMessage[]
+}
+
+/// Ticket central de soporte operativo
+model Ticket {
+  id               String         @id @default(uuid())
+  code             String         @unique // Ej: "TK-2041" (legible en la UI)
+
+  // CLAVE DE IDEMPOTENCIA: Si un webhook externo reenvía el mismo event_id por
+  // error de red, @unique impide crear un ticket duplicado.
+  externalEventId  String?        @unique
+
+  title            String
+  description      String
+  merchantName     String         // Ej: "Burger King - Sede Norte"
+  merchantEmail    String?
+  source           TicketSource   @default(WEB_FORM)
+  status           TicketStatus   @default(NEW)
+  priority         TicketPriority @default(MEDIUM)
+  category         TicketCategory @default(GENERAL)
+
+  // Campos llenados automáticamente por el Worker de IA
+  aiClassified     Boolean        @default(false)
+  aiConfidence     Float?         // Ej: 0.94 (94% de certeza)
+  aiSuggestedReply String?        // Borrador listo para el botón "Use Draft"
+
+  // Control de SLA (Acuerdo de Nivel de Servicio)
+  slaDeadline      DateTime?      // Hora límite para dar la primera respuesta
+  slaBreached      Boolean        @default(false)
+  firstRespondedAt DateTime?
+  resolvedAt       DateTime?
+
+  // Relación con el técnico asignado automáticamente
+  assignedToId     String?
+  assignedTo       User?          @relation("AssignedAgent", fields: [assignedToId], references: [id])
+
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  messages         TicketMessage[]
+  timelineEvents   TicketEvent[]
+  automationLogs   AutomationJobLog[]
+
+  @@index([status, priority])
+  @@index([assignedToId])
+  @@index([slaDeadline])
+}
+
+/// Hilo de conversación dentro del detalle del ticket
+model TicketMessage {
+  id         String   @id @default(uuid())
+  ticketId   String
+  ticket     Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId   String?
+  author     User?    @relation(fields: [authorId], references: [id])
+  senderName String   // Nombre del comercio o del agente
+  senderType String   // "MERCHANT" | "AGENT" | "SYSTEM"
+  body       String
+  createdAt  DateTime @default(now())
+}
+
+/// Línea de tiempo de auditoría (panel derecho de Tickets Inbox)
+/// Ej: "Received via Webhook" -> "AI Classified: Payments" -> "Assigned to Ana R."
+model TicketEvent {
+  id          String   @id @default(uuid())
+  ticketId    String
+  ticket      Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  eventType   String   // "INGESTED" | "AI_CLASSIFIED" | "AUTO_ASSIGNED" | "SLA_ESCALATED" | "STATUS_CHANGED"
+  description String
+  metadata    Json?
+  createdAt   DateTime @default(now())
+}
+
+/// Configuración global de la pantalla "Automations"
+model AutomationConfig {
+  id                      String   @id @default("default")
+  aiClassificationEnabled Boolean  @default(true)
+  aiConfidenceThreshold   Float    @default(0.85)
+  leastLoadedRouting      Boolean  @default(true)
+  autoEscalateSla         Boolean  @default(true)
+  outboundWebhookUrl      String?  // URL de Slack/Discord para notificaciones
+  notifyOnCritical        Boolean  @default(true)
+  notifyOnSlaBreach       Boolean  @default(true)
+  updatedAt               DateTime @updatedAt
+}
+
+/// Umbrales editables de tiempo SLA por prioridad (pantalla "Automations")
+model SlaPolicy {
+  id                String         @id @default(uuid())
+  priority          TicketPriority @unique
+  responseTimeMins  Int            // Ej: CRITICAL=30, HIGH=120, MEDIUM=360, LOW=1440
+  escalateToRole    UserRole       @default(SUPERVISOR)
+  updatedAt         DateTime       @updatedAt
+}
+
+/// Registro de ejecuciones en segundo plano (pantalla "System Logs")
+model AutomationJobLog {
+  id          String    @id @default(uuid())
+  jobCode     String    @unique // Ej: "JOB-88415"
+  jobType     String    // "process-ticket" | "sla-check" | "notify-webhook"
+  status      JobStatus @default(PENDING)
+  durationMs  Int?
+  attempts    Int       @default(1)
+  payload     Json?     // Datos de entrada del job
+  errorDetail Json?     // Detalle JSON del error para el modal de inspección
+  ticketId    String?
+  ticket      Ticket?   @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, createdAt])
+}
