@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
 import { HealthModule } from './health/health.module';
+import { TicketsModule } from './tickets/tickets.module';
 
 /**
  * MÓDULO RAÍZ (AppModule)
@@ -20,6 +21,8 @@ import { HealthModule } from './health/health.module';
     PrismaModule,
     // Módulo de prueba y monitoreo de estado del servidor
     HealthModule,
+    // Módulo de gestión de tickets y mensajes
+    TicketsModule,
   ],
 })
 export class AppModule {}

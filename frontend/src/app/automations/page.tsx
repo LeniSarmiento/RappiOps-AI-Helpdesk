@@ -6,6 +6,8 @@ import { AutomationConfigData, SlaPolicyItem } from '@/types/ops';
 
 export default function AutomationsPage() {
   const {
+    appMode,
+    setAppMode,
     automationConfig,
     slaPolicies,
     saveAutomationSettings,
@@ -16,15 +18,24 @@ export default function AutomationsPage() {
     useState<AutomationConfigData>(automationConfig);
   const [draftPolicies, setDraftPolicies] =
     useState<SlaPolicyItem[]>(slaPolicies);
-  const [showSecret, setShowSecret] = useState(false);
   const [savedBanner, setSavedBanner] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
-  const isReadOnly = currentRole === 'AGENT';
+  const isReadOnly = currentRole === 'AGENT' || appMode === 'real';
 
   const handleSave = async () => {
-    await saveAutomationSettings(draftConfig, draftPolicies);
-    setSavedBanner(true);
-    setTimeout(() => setSavedBanner(false), 2500);
+    setSaveError(null);
+    try {
+      await saveAutomationSettings(draftConfig, draftPolicies);
+      setSavedBanner(true);
+      setTimeout(() => setSavedBanner(false), 2500);
+    } catch (err) {
+      setSaveError(
+        err instanceof Error
+          ? err.message
+          : 'No se pudo guardar la configuración.',
+      );
+    }
   };
 
   const updatePolicyMins = (idx: number, mins: number) => {
@@ -35,7 +46,9 @@ export default function AutomationsPage() {
               ...p,
               responseTimeMins: mins,
               resolutionLabel:
-                mins >= 60 ? `${(mins / 60).toFixed(mins % 60 === 0 ? 0 : 1)} hours` : `${mins} mins`,
+                mins >= 60
+                  ? `${(mins / 60).toFixed(mins % 60 === 0 ? 0 : 1)} hours`
+                  : `${mins} mins`,
             }
           : p,
       ),
@@ -66,43 +79,67 @@ export default function AutomationsPage() {
               Automation Rules &amp; SLA Settings
             </h1>
             <p className="font-body-md text-body-md text-secondary mt-0.5">
-              Configure AI triage engines, SLA resolution thresholds, and
-              real-time webhook alert dispatching.
+              Configuración de clasificación, umbrales SLA y notificaciones.
             </p>
           </div>
 
           <div className="flex items-center gap-space-sm shrink-0">
             {savedBanner && (
-              <span className="px-space-md py-1.5 rounded-lg bg-emerald-100 text-emerald-800 font-label-md text-label-md font-semibold">
-                Changes saved!
+              <span className="px-space-md py-1.5 rounded-lg bg-amber-100 text-amber-900 font-label-md text-label-md font-semibold">
+                Guardado en memoria (Modo Demo)
               </span>
             )}
             <button
               type="button"
               disabled={isReadOnly}
-              onClick={handleSave}
+              onClick={() => void handleSave()}
               className="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary-container font-label-lg text-label-lg shadow-sm hover:bg-primary transition-colors disabled:opacity-50"
             >
               <span className="material-symbols-outlined icon-filled text-title-md">
                 check
               </span>
-              <span>Save Changes</span>
+              <span>
+                {appMode === 'real'
+                  ? 'No disponible en Modo Real'
+                  : 'Save Demo Changes'}
+              </span>
             </button>
           </div>
         </div>
 
-        {isReadOnly && (
+        {appMode === 'real' && (
+          <div className="p-space-md rounded-xl bg-surface-container-lowest border border-surface-variant flex flex-wrap items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface">
+            <span>
+              <strong>Módulo pendiente en backend:</strong> Los endpoints{' '}
+              <code>GET/PUT /api/automations</code> y los workers de SLA/IA aún
+              no están implementados. En Modo Real no se simula el guardado.
+            </span>
+            <button
+              type="button"
+              onClick={() => setAppMode('demo')}
+              className="px-3 py-1.5 rounded-lg bg-amber-500 text-white font-label-md text-label-md font-semibold"
+            >
+              Probar en Modo Demo
+            </button>
+          </div>
+        )}
+
+        {saveError && (
+          <div className="p-space-sm rounded-lg bg-error-container text-on-error-container font-label-md text-label-md">
+            {saveError}
+          </div>
+        )}
+
+        {currentRole === 'AGENT' && appMode === 'demo' && (
           <div className="p-space-sm rounded-lg bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md">
-            RBAC Notice: Estás viendo con rol <strong>AGENT</strong> (solo
-            lectura). Cambia a <strong>ADMIN</strong> en el menú lateral para
-            modificar reglas globales.
+            Vista de rol <strong>AGENT</strong> (solo lectura). Cambia a{' '}
+            <strong>ADMIN</strong> en el menú lateral para editar la simulación.
           </div>
         )}
       </section>
 
       {/* Section 1: 3 Core Automation Engine Toggle Cards */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-space-md mb-space-xl">
-        {/* Card 1 */}
         <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
           <div className="flex items-start justify-between gap-space-sm mb-space-sm">
             <div className="flex items-center gap-space-sm">
@@ -116,7 +153,7 @@ export default function AutomationsPage() {
                   AI Auto-Classification
                 </h2>
                 <span className="font-label-sm text-label-sm text-secondary">
-                  OpsGPT-v4 Core Engine
+                  {appMode === 'real' ? 'Pendiente' : 'Simulación Demo'}
                 </span>
               </div>
             </div>
@@ -138,8 +175,8 @@ export default function AutomationsPage() {
             </label>
           </div>
           <p className="font-body-sm text-body-sm text-secondary mb-space-md">
-            Automatically tags incoming merchant tickets with category
-            (Payments, Logistics, App Bug) and generates draft responses.
+            Clasificación automática de categoría y generación de borrador de
+            respuesta.
           </p>
           <div className="bg-surface-container-low rounded-lg p-space-sm flex items-center justify-between font-label-sm text-label-sm">
             <span className="font-semibold text-tertiary">
@@ -151,7 +188,6 @@ export default function AutomationsPage() {
           </div>
         </div>
 
-        {/* Card 2 */}
         <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
           <div className="flex items-start justify-between gap-space-sm mb-space-sm">
             <div className="flex items-center gap-space-sm">
@@ -165,7 +201,7 @@ export default function AutomationsPage() {
                   Least-Loaded Routing
                 </h2>
                 <span className="font-label-sm text-label-sm text-secondary">
-                  Dynamic Balancing
+                  {appMode === 'real' ? 'Pendiente' : 'Simulación Demo'}
                 </span>
               </div>
             </div>
@@ -187,18 +223,17 @@ export default function AutomationsPage() {
             </label>
           </div>
           <p className="font-body-sm text-body-sm text-secondary mb-space-md">
-            Distributes incoming tickets dynamically to available operators
-            with the fewest active tickets in that specialty.
+            Asignación automática de tickets al especialista disponible con
+            menor carga activa.
           </p>
           <div className="bg-surface-container-low rounded-lg p-space-sm flex items-center justify-between font-label-sm text-label-sm">
-            <span className="text-secondary">Capacity limit:</span>
-            <span className="font-bold text-on-surface tabular-nums">
-              8 tickets / agent
+            <span className="text-secondary">Estado actual:</span>
+            <span className="font-bold text-on-surface">
+              {appMode === 'real' ? 'No implementado' : 'Demo'}
             </span>
           </div>
         </div>
 
-        {/* Card 3 */}
         <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
           <div className="flex items-start justify-between gap-space-sm mb-space-sm">
             <div className="flex items-center gap-space-sm">
@@ -234,12 +269,14 @@ export default function AutomationsPage() {
             </label>
           </div>
           <p className="font-body-sm text-body-sm text-secondary mb-space-md">
-            Automatically promotes unanswered tickets to ESCALATED and alerts
-            supervisors via webhook when SLA expires.
+            Promoción automática a ESCALATED y alerta cuando vence el tiempo de
+            primera respuesta.
           </p>
           <div className="bg-surface-container-low rounded-lg p-space-sm flex items-center justify-between font-label-sm text-label-sm">
             <span className="font-semibold text-primary">Queue Worker:</span>
-            <span className="font-bold text-on-surface">Active</span>
+            <span className="font-bold text-on-surface">
+              {appMode === 'real' ? 'No implementado' : 'Simulado (Demo)'}
+            </span>
           </div>
         </div>
       </section>
@@ -258,12 +295,12 @@ export default function AutomationsPage() {
                 SLA Time Thresholds
               </h2>
               <p className="font-body-sm text-body-sm text-secondary">
-                Define target resolution windows (in minutes) per urgency tier.
+                Ventanas objetivo de primera respuesta por nivel de prioridad.
               </p>
             </div>
           </div>
           <span className="font-label-md text-label-md text-secondary">
-            Timezone: America/Bogota (UTC-5)
+            {appMode === 'real' ? 'Vista de referencia' : 'Editable en Demo'}
           </span>
         </div>
 
@@ -315,7 +352,7 @@ export default function AutomationsPage() {
                       onChange={(e) =>
                         updatePolicyMins(idx, Number(e.target.value) || 30)
                       }
-                      className="w-24 px-space-sm py-1 rounded-lg bg-surface-container-low border border-surface-variant font-bold tabular-nums text-on-surface focus:outline-none focus:border-primary"
+                      className="w-24 px-space-sm py-1 rounded-lg bg-surface-container-low border border-surface-variant font-bold tabular-nums text-on-surface focus:outline-none focus:border-primary disabled:opacity-60"
                     />
                     <span className="ml-2 text-secondary">
                       ({pol.resolutionLabel})
@@ -329,12 +366,15 @@ export default function AutomationsPage() {
                         setDraftPolicies((prev) =>
                           prev.map((item, i) =>
                             i === idx
-                              ? { ...item, escalateToRoleLabel: e.target.value }
+                              ? {
+                                  ...item,
+                                  escalateToRoleLabel: e.target.value,
+                                }
                               : item,
                           ),
                         )
                       }
-                      className="bg-surface-container-low text-on-surface rounded-lg px-space-sm py-1 font-label-md text-label-md focus:outline-none focus:ring-1 focus:ring-primary"
+                      className="bg-surface-container-low text-on-surface rounded-lg px-space-sm py-1 font-label-md text-label-md focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"
                     >
                       <option>On-Call Engineering Lead (Tier 3)</option>
                       <option>Senior Ops Specialist (Tier 2)</option>
@@ -343,9 +383,8 @@ export default function AutomationsPage() {
                     </select>
                   </td>
                   <td className="py-space-md px-space-lg text-right">
-                    <span className="inline-flex items-center gap-1 text-tertiary font-label-sm text-label-sm font-semibold">
-                      <span className="w-2 h-2 rounded-full bg-tertiary" />{' '}
-                      Active
+                    <span className="inline-flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm font-semibold">
+                      {appMode === 'real' ? 'Pendiente' : 'Demo'}
                     </span>
                   </td>
                 </tr>
@@ -355,7 +394,7 @@ export default function AutomationsPage() {
         </div>
       </section>
 
-      {/* Section 3: Outbound Webhook Notifications */}
+      {/* Section 3: Outbound Webhook Notifications (sin exponer secretos en cliente) */}
       <section className="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm mb-space-lg">
           <div className="flex items-center gap-space-sm">
@@ -369,14 +408,10 @@ export default function AutomationsPage() {
                 External Webhook Notifications
               </h2>
               <p className="font-body-sm text-body-sm text-secondary">
-                Broadcast real-time ticket lifecycle events and SLA warnings to
-                Slack or Discord.
+                Notificaciones salientes a Slack/Discord (pendientes de
+                implementación en backend).
               </p>
             </div>
-          </div>
-          <div className="flex items-center gap-2 px-space-sm py-1 rounded-full bg-surface-container-low text-tertiary font-label-md text-label-md">
-            <span className="w-2 h-2 rounded-full bg-tertiary" />
-            <span className="font-semibold">Retry Policy: 3x Backoff</span>
           </div>
         </div>
 
@@ -396,29 +431,14 @@ export default function AutomationsPage() {
                     outboundWebhookUrl: e.target.value,
                   })
                 }
-                className="w-full bg-surface-container-low rounded-lg px-space-md py-space-sm font-body-sm text-body-sm text-on-surface border border-surface-variant focus:outline-none focus:border-primary"
+                className="w-full bg-surface-container-low rounded-lg px-space-md py-space-sm font-body-sm text-body-sm text-on-surface border border-surface-variant focus:outline-none focus:border-primary disabled:opacity-60"
               />
             </div>
 
-            <div className="flex flex-col gap-space-xs">
-              <label className="font-label-md text-label-md text-on-surface font-semibold">
-                HMAC Secret Signature
-              </label>
-              <div className="relative flex items-center">
-                <input
-                  type={showSecret ? 'text' : 'password'}
-                  readOnly
-                  value={draftConfig.webhookSecret}
-                  className="w-full bg-surface-container-low rounded-lg px-space-md pr-24 py-space-sm font-mono text-body-sm text-on-surface border border-surface-variant"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowSecret((s) => !s)}
-                  className="absolute right-space-sm px-space-xs py-1 text-primary font-label-sm text-label-sm font-semibold"
-                >
-                  {showSecret ? 'Hide' : 'Show'}
-                </button>
-              </div>
+            <div className="p-space-md rounded-lg bg-surface-container-low border border-surface-variant font-body-sm text-body-sm text-on-surface-variant">
+              <strong>Seguridad de secretos:</strong> Los secretos de firma HMAC
+              se gestionan exclusivamente en el servidor mediante variables de
+              entorno privadas y nunca se envían ni muestran en el navegador.
             </div>
           </div>
 

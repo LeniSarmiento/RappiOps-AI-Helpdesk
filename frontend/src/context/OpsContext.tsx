@@ -6,12 +6,15 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import {
+  AppMode,
   AutomationConfigData,
   JobLogItem,
   SlaPolicyItem,
+  SystemConnectionState,
   TicketCategory,
   TicketItem,
   TicketPriority,
@@ -20,29 +23,46 @@ import {
   WebhookIngestResponse,
 } from '@/types/ops';
 import {
+  createInitialDemoTickets,
   INITIAL_AUTOMATION_CONFIG,
   INITIAL_JOB_LOGS,
   INITIAL_SLA_POLICIES,
-  INITIAL_TICKETS,
 } from '@/lib/mockData';
-import { opsApi } from '@/lib/api';
+import { ApiError, opsApi } from '@/lib/api';
+import {
+  applyRemoteTicketsIfFresh,
+  connectionStateFromHealthResponse,
+  connectionStateFromNetworkError,
+} from '@/lib/opsState';
+
+interface CreateWebTicketInput {
+  merchantName: string;
+  merchantEmail?: string;
+  title: string;
+  description: string;
+  category?: TicketCategory;
+  priority?: TicketPriority;
+}
 
 interface OpsContextValue {
+  appMode: AppMode;
+  setAppMode: (mode: AppMode) => void;
+  connection: SystemConnectionState;
+  nowMs: number;
   tickets: TicketItem[];
+  ticketsLoading: boolean;
+  ticketsError: string | null;
+  refreshTickets: () => Promise<void>;
+  isCreatingTicket: boolean;
+  isTicketPending: (ticketId: string) => boolean;
   automationConfig: AutomationConfigData;
   slaPolicies: SlaPolicyItem[];
   jobLogs: JobLogItem[];
-  backendConnected: boolean;
   globalSearch: string;
   setGlobalSearch: (val: string) => void;
   currentRole: UserRole;
   setCurrentRole: (role: UserRole) => void;
-  createWebTicket: (input: {
-    merchantName: string;
-    merchantEmail?: string;
-    title: string;
-    description: string;
-  }) => Promise<TicketItem>;
+  createWebTicket: (input: CreateWebTicketInput) => Promise<TicketItem>;
   triggerWebhookEvent: (
     rawPayload: Record<string, unknown>,
   ) => Promise<WebhookIngestResponse>;
@@ -50,8 +70,11 @@ interface OpsContextValue {
     ticketId: string,
     body: string,
     closeTicket?: boolean,
-  ) => Promise<void>;
-  changeTicketStatus: (ticketId: string, status: TicketStatus) => Promise<void>;
+  ) => Promise<TicketItem>;
+  changeTicketStatus: (
+    ticketId: string,
+    status: TicketStatus,
+  ) => Promise<TicketItem>;
   saveAutomationSettings: (
     nextConfig: AutomationConfigData,
     nextPolicies: SlaPolicyItem[],
@@ -60,9 +83,27 @@ interface OpsContextValue {
   retryAllFailedJobs: () => Promise<void>;
 }
 
+const DEFAULT_APP_MODE: AppMode =
+  process.env.NEXT_PUBLIC_APP_MODE === 'demo' ? 'demo' : 'real';
+
+const INITIAL_CONNECTION_STATE: SystemConnectionState = {
+  checked: false,
+  api: 'offline',
+  database: 'unknown',
+  workers: 'not_implemented',
+  lastCheckedAt: null,
+  errorMessage: null,
+};
+
+const ROLE_DISPLAY_NAMES: Record<UserRole, string> = {
+  ADMIN: 'Carlos Méndez (Rol local)',
+  SUPERVISOR: 'Laura Pineda (Rol local)',
+  AGENT: 'Valeria Rojas (Rol local)',
+};
+
 const OpsContext = createContext<OpsContextValue | null>(null);
 
-function inferAiClassification(text: string): {
+function inferDemoClassification(text: string): {
   category: TicketCategory;
   priority: TicketPriority;
   confidence: number;
@@ -145,152 +186,296 @@ function inferAiClassification(text: string): {
 }
 
 export function OpsProvider({ children }: { children: React.ReactNode }) {
-  const [tickets, setTickets] = useState<TicketItem[]>(INITIAL_TICKETS);
-  const [automationConfig, setAutomationConfig] =
+  const [appMode, setAppModeState] = useState<AppMode>(DEFAULT_APP_MODE);
+
+  // Estado exclusivo de Modo Real (nunca contiene datos ficticios)
+  const [realTickets, setRealTickets] = useState<TicketItem[]>([]);
+  const [ticketsLoading, setTicketsLoading] = useState<boolean>(
+    DEFAULT_APP_MODE === 'real',
+  );
+  const [ticketsError, setTicketsError] = useState<string | null>(null);
+  const [connection, setConnection] = useState<SystemConnectionState>(
+    INITIAL_CONNECTION_STATE,
+  );
+
+  // Estado exclusivo de Modo Demo
+  const [demoTickets, setDemoTickets] = useState<TicketItem[]>(() =>
+    createInitialDemoTickets(),
+  );
+  const [demoAutomationConfig, setDemoAutomationConfig] =
     useState<AutomationConfigData>(INITIAL_AUTOMATION_CONFIG);
-  const [slaPolicies, setSlaPolicies] =
+  const [demoSlaPolicies, setDemoSlaPolicies] =
     useState<SlaPolicyItem[]>(INITIAL_SLA_POLICIES);
-  const [jobLogs, setJobLogs] = useState<JobLogItem[]>(INITIAL_JOB_LOGS);
-  const [backendConnected, setBackendConnected] = useState(false);
+  const [demoJobLogs, setDemoJobLogs] =
+    useState<JobLogItem[]>(INITIAL_JOB_LOGS);
+
   const [globalSearch, setGlobalSearch] = useState('');
   const [currentRole, setCurrentRole] = useState<UserRole>('ADMIN');
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
-  // Intentar sincronizar con el Backend NestJS (puerto 4000) si está encendido
-  useEffect(() => {
-    let mounted = true;
-    async function syncBackend() {
-      try {
-        await opsApi.checkHealth();
-        if (!mounted) return;
-        setBackendConnected(true);
+  // Control de operaciones pendientes y prevención síncrona de doble clic
+  const [isCreatingTicket, setIsCreatingTicket] = useState(false);
+  const [pendingByTicket, setPendingByTicket] = useState<
+    Record<string, boolean>
+  >({});
 
-        const [remoteTickets, remoteAuto, remoteLogs] = await Promise.allSettled([
-          opsApi.getTickets(),
-          opsApi.getAutomations(),
-          opsApi.getLogs(),
-        ]);
+  const creatingLockRef = useRef(false);
+  const pendingLockRef = useRef<Set<string>>(new Set());
+  const syncEpochRef = useRef(0);
+  const activeSyncAbortRef = useRef<AbortController | null>(null);
 
-        if (!mounted) return;
-        if (remoteTickets.status === 'fulfilled' && remoteTickets.value.length > 0) {
-          setTickets(remoteTickets.value);
-        }
-        if (remoteAuto.status === 'fulfilled' && remoteAuto.value?.config) {
-          setAutomationConfig(remoteAuto.value.config);
-          if (remoteAuto.value.slaPolicies?.length) {
-            setSlaPolicies(remoteAuto.value.slaPolicies);
-          }
-        }
-        if (remoteLogs.status === 'fulfilled' && remoteLogs.value.length > 0) {
-          setJobLogs(remoteLogs.value);
-        }
-      } catch {
-        if (mounted) setBackendConnected(false);
-      }
+  const invalidateInFlightSync = useCallback(() => {
+    syncEpochRef.current += 1;
+    if (activeSyncAbortRef.current) {
+      activeSyncAbortRef.current.abort();
+      activeSyncAbortRef.current = null;
     }
-
-    syncBackend();
-    const poll = setInterval(syncBackend, 15000);
-    return () => {
-      mounted = false;
-      clearInterval(poll);
-    };
+    return syncEpochRef.current;
   }, []);
 
-  // Contador regresivo de SLA en tiempo real (1 segundo)
+  const syncRealBackend = useCallback(async (showLoading = false) => {
+    const requestEpoch = ++syncEpochRef.current;
+    if (activeSyncAbortRef.current) {
+      activeSyncAbortRef.current.abort();
+    }
+    const abortController = new AbortController();
+    activeSyncAbortRef.current = abortController;
+
+    if (showLoading) {
+      setTicketsLoading(true);
+    }
+
+    try {
+      const healthResult = await opsApi.checkHealth(abortController.signal);
+      if (requestEpoch !== syncEpochRef.current) return;
+
+      const nextConn = connectionStateFromHealthResponse(healthResult.data);
+      setConnection(nextConn);
+
+      if (healthResult.httpStatus === 503 || nextConn.database !== 'online') {
+        setTicketsError(
+          'PostgreSQL no está disponible (HTTP 503). Verifica que el contenedor de base de datos esté encendido.',
+        );
+        return;
+      }
+
+      const remoteTickets = await opsApi.getTickets(abortController.signal);
+      setRealTickets((prev) => {
+        const result = applyRemoteTicketsIfFresh({
+          currentTickets: prev,
+          incomingTickets: remoteTickets,
+          requestEpoch,
+          currentEpoch: syncEpochRef.current,
+        });
+        return result.tickets;
+      });
+      if (requestEpoch === syncEpochRef.current) {
+        setTicketsError(null);
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return;
+      }
+      if (requestEpoch !== syncEpochRef.current) {
+        return;
+      }
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'No fue posible sincronizar con el backend.';
+
+      if (err instanceof ApiError && err.status !== null) {
+        setConnection((prev) => ({
+          ...prev,
+          checked: true,
+          api: 'online',
+          database: err.status === 503 ? 'offline' : prev.database,
+          lastCheckedAt: new Date().toISOString(),
+          errorMessage: message,
+        }));
+      } else {
+        setConnection(connectionStateFromNetworkError(message));
+      }
+      setTicketsError(message);
+    } finally {
+      if (requestEpoch === syncEpochRef.current) {
+        setTicketsLoading(false);
+      }
+    }
+  }, []);
+
+  const setAppMode = useCallback(
+    (nextMode: AppMode) => {
+      invalidateInFlightSync();
+      setTicketsError(null);
+      setAppModeState(nextMode);
+    },
+    [invalidateInFlightSync],
+  );
+
+  // Sincronización periódica únicamente en Modo Real
+  useEffect(() => {
+    if (appMode !== 'real') {
+      setTicketsLoading(false);
+      return;
+    }
+
+    syncRealBackend(true);
+    const poll = setInterval(() => {
+      syncRealBackend(false);
+    }, 15000);
+
+    return () => {
+      clearInterval(poll);
+      if (activeSyncAbortRef.current) {
+        activeSyncAbortRef.current.abort();
+      }
+    };
+  }, [appMode, syncRealBackend]);
+
+  // Reloj visual cada segundo (sin mutar tickets ni declarar slaBreached en el cliente)
   useEffect(() => {
     const timer = setInterval(() => {
-      setTickets((prev) =>
-        prev.map((tk) => {
-          if (tk.status === 'RESOLVED' || tk.slaSecondsLeft <= 0) return tk;
-          const nextSecs = tk.slaSecondsLeft - 1;
-          return {
-            ...tk,
-            slaSecondsLeft: nextSecs,
-            slaBreached: nextSecs <= 0 ? true : tk.slaBreached,
-          };
-        }),
-      );
+      setNowMs(Date.now());
     }, 1000);
     return () => clearInterval(timer);
   }, []);
 
+  const refreshTickets = useCallback(async () => {
+    if (appMode === 'real') {
+      await syncRealBackend(true);
+    }
+  }, [appMode, syncRealBackend]);
+
+  const setTicketPendingFlag = useCallback(
+    (ticketId: string, pending: boolean) => {
+      if (pending) {
+        pendingLockRef.current.add(ticketId);
+      } else {
+        pendingLockRef.current.delete(ticketId);
+      }
+      setPendingByTicket((prev) => {
+        if (pending) {
+          return { ...prev, [ticketId]: true };
+        }
+        const next = { ...prev };
+        delete next[ticketId];
+        return next;
+      });
+    },
+    [],
+  );
+
+  const isTicketPending = useCallback(
+    (ticketId: string) => Boolean(pendingByTicket[ticketId]),
+    [pendingByTicket],
+  );
+
   const createWebTicket = useCallback(
-    async (input: {
-      merchantName: string;
-      merchantEmail?: string;
-      title: string;
-      description: string;
-    }): Promise<TicketItem> => {
+    async (input: CreateWebTicketInput): Promise<TicketItem> => {
+      if (creatingLockRef.current) {
+        throw new Error('Ya hay una solicitud de creación en curso.');
+      }
+
+      creatingLockRef.current = true;
+      setIsCreatingTicket(true);
+
       try {
-        const created = await opsApi.createWebTicket(input);
-        setTickets((prev) => [created, ...prev]);
-        return created;
-      } catch {
-        const ai = inferAiClassification(`${input.title} ${input.description}`);
-        const nextNum = 2042 + tickets.length;
-        const code = `TK-${nextNum}`;
-        const jobCode = `JOB-${88415 + jobLogs.length}`;
-        const nowTime = new Date().toLocaleTimeString('en-US', {
+        if (appMode === 'real') {
+          invalidateInFlightSync();
+          const cleanedEmail = input.merchantEmail?.trim();
+          const created = await opsApi.createWebTicket({
+            merchantName: input.merchantName,
+            ...(cleanedEmail ? { merchantEmail: cleanedEmail } : {}),
+            title: input.title,
+            description: input.description,
+            ...(input.category ? { category: input.category } : {}),
+            ...(input.priority ? { priority: input.priority } : {}),
+          });
+
+          invalidateInFlightSync();
+          setRealTickets((prev) => [
+            created,
+            ...prev.filter((t) => t.id !== created.id),
+          ]);
+          setTicketsError(null);
+          return created;
+        }
+
+        // Modo Demo explícito
+        const ai = inferDemoClassification(
+          `${input.title} ${input.description}`,
+        );
+        const now = Date.now();
+        const code = `TK-D${String(now).slice(-5)}`;
+        const jobCode = `JOB-D${String(now).slice(-5)}`;
+        const nowTime = new Date(now).toLocaleTimeString('en-US', {
           hour: '2-digit',
           minute: '2-digit',
           second: '2-digit',
         });
 
         const newTicket: TicketItem = {
-          id: code.toLowerCase(),
+          id: `demo-${now}`,
           code,
-          title: input.title,
-          description: input.description,
-          merchantName: input.merchantName,
-          merchantEmail: input.merchantEmail,
+          title: input.title.trim(),
+          description: input.description.trim(),
+          merchantName: input.merchantName.trim(),
+          merchantEmail: input.merchantEmail?.trim() || null,
           source: 'WEB_FORM',
-          status: automationConfig.leastLoadedRouting ? 'ASSIGNED' : 'NEW',
-          priority: ai.priority,
-          category: ai.category,
-          aiClassified: automationConfig.aiClassificationEnabled,
-          aiConfidence: ai.confidence,
-          aiSuggestedReply: ai.draft,
+          status: demoAutomationConfig.leastLoadedRouting ? 'ASSIGNED' : 'NEW',
+          priority: input.priority ?? ai.priority,
+          category: input.category ?? ai.category,
+          aiClassified: demoAutomationConfig.aiClassificationEnabled,
+          aiConfidence: demoAutomationConfig.aiClassificationEnabled
+            ? ai.confidence
+            : null,
+          aiSuggestedReply: demoAutomationConfig.aiClassificationEnabled
+            ? ai.draft
+            : null,
+          slaStatus: 'RUNNING',
           slaSecondsLeft: ai.slaMins * 60,
           slaBreached: false,
-          assignedAgentName: ai.agentName,
-          assignedAgentInitials: ai.agentInitials,
-          assignedAgentTier: 'Tier 2',
-          accountManager: 'Carlos Méndez',
+          slaDeadline: new Date(now + ai.slaMins * 60_000).toISOString(),
+          firstRespondedAt: null,
+          resolvedAt: null,
+          assignedAgentName: demoAutomationConfig.leastLoadedRouting
+            ? ai.agentName
+            : null,
+          assignedAgentInitials: demoAutomationConfig.leastLoadedRouting
+            ? ai.agentInitials
+            : null,
+          assignedAgentTier: demoAutomationConfig.leastLoadedRouting
+            ? 'Tier 2 (Demo)'
+            : null,
+          accountManager: 'Demo Account Manager',
           createdAtLabel: 'Just now',
-          createdAt: new Date().toISOString(),
+          createdAt: new Date(now).toISOString(),
           messages: [
             {
-              id: `msg-${Date.now()}`,
-              senderName: input.merchantName,
-              senderRoleLabel: `${input.merchantName} • Merchant Web Form`,
+              id: `msg-${now}`,
+              senderName: input.merchantName.trim(),
+              senderRoleLabel: `${input.merchantName.trim()} • Demo Web Form`,
               senderType: 'MERCHANT',
-              body: input.description,
+              body: input.description.trim(),
               createdAt: 'Just now',
             },
           ],
           timelineEvents: [
             {
-              id: `ev-${Date.now()}-1`,
+              id: `ev-${now}-1`,
               eventType: 'INGESTED',
-              title: 'Submitted via Merchant Web Form',
-              subtitle: `${nowTime} • Merchant Intake Portal`,
+              title: 'Submitted via Merchant Web Form (Demo)',
+              subtitle: `${nowTime} • Demo Simulator`,
               colorTone: 'tertiary',
               createdAt: nowTime,
             },
             {
-              id: `ev-${Date.now()}-2`,
+              id: `ev-${now}-2`,
               eventType: 'AI_CLASSIFIED',
-              title: `AI Classified: ${ai.category} (${(ai.confidence * 100).toFixed(1)}%)`,
-              subtitle: `${nowTime} • OpsClassifier Worker`,
+              title: `Demo AI Classified: ${ai.category} (${(ai.confidence * 100).toFixed(1)}%)`,
+              subtitle: `${nowTime} • Demo Classifier`,
               colorTone: 'primary',
-              createdAt: nowTime,
-            },
-            {
-              id: `ev-${Date.now()}-3`,
-              eventType: 'AUTO_ASSIGNED',
-              title: `Auto-assigned: ${ai.agentName}`,
-              subtitle: `${nowTime} • ${ai.routeLabel}`,
-              colorTone: 'secondary',
               createdAt: nowTime,
             },
           ],
@@ -305,329 +490,401 @@ export function OpsProvider({ children }: { children: React.ReactNode }) {
           durationMs: 82,
           attempts: 1,
           maxAttempts: 3,
-          triggeredBy: 'Portal: merchant.web_form',
-          workerHost: 'worker-core-01',
+          triggeredBy: 'Demo: merchant.web_form',
+          workerHost: 'demo-simulator',
           payload: {
             ticket_id: code,
             merchant: input.merchantName,
-            category: ai.category,
-            priority: ai.priority,
+            category: newTicket.category,
+            priority: newTicket.priority,
           },
           createdAtLabel: 'Just now',
-          createdAt: new Date().toISOString(),
+          createdAt: new Date(now).toISOString(),
         };
 
-        setTickets((prev) => [newTicket, ...prev]);
-        setJobLogs((prev) => [newJob, ...prev]);
+        setDemoTickets((prev) => [newTicket, ...prev]);
+        setDemoJobLogs((prev) => [newJob, ...prev]);
         return newTicket;
+      } finally {
+        creatingLockRef.current = false;
+        setIsCreatingTicket(false);
       }
     },
-    [automationConfig, jobLogs.length, tickets.length],
+    [appMode, demoAutomationConfig, invalidateInFlightSync],
   );
 
   const triggerWebhookEvent = useCallback(
     async (
       rawPayload: Record<string, unknown>,
     ): Promise<WebhookIngestResponse> => {
+      if (appMode === 'real') {
+        throw new Error(
+          'El endpoint real de webhooks aún no está implementado y el navegador no almacena secretos de firma. Cambia a Modo Demo si deseas usar el simulador.',
+        );
+      }
+
       const started = performance.now();
-      try {
-        const res = await opsApi.triggerWebhookTicket(rawPayload);
-        setTickets((prev) => {
-          const exists = prev.some((t) => t.code === res.ticket.code);
-          return exists ? prev : [res.ticket, ...prev];
-        });
-        setJobLogs((prev) => [res.jobLog, ...prev]);
-        return res.response;
-      } catch {
-        const eventName = String(rawPayload.event || 'webhook.incident');
-        const merchantName = String(
-          rawPayload.merchant_name ||
-            rawPayload.kitchen_id ||
-            rawPayload.pos_provider ||
-            `Courier ${rawPayload.courier_id || 'Fleet'}`,
-        );
-        const externalId = String(
-          rawPayload.event_id ||
-            rawPayload.order_id ||
-            `${eventName}_${rawPayload.timestamp || Date.now()}`,
-        );
+      const eventName = String(rawPayload.event || 'webhook.incident');
+      const merchantName = String(
+        rawPayload.merchant_name ||
+          rawPayload.kitchen_id ||
+          rawPayload.pos_provider ||
+          `Courier ${rawPayload.courier_id || 'Fleet'}`,
+      );
+      const externalId = String(
+        rawPayload.event_id ||
+          rawPayload.order_id ||
+          `${eventName}_${rawPayload.timestamp || Date.now()}`,
+      );
 
-        // Idempotencia local: si ya existe externalEventId, devolver el mismo ticket sin duplicar
-        const duplicate = tickets.find(
-          (t) => t.externalEventId && t.externalEventId === externalId,
-        );
-        if (duplicate) {
-          return {
-            status: 'accepted',
-            httpCode: 202,
-            latencyMs: Math.max(42, Math.round(performance.now() - started)),
-            ingestedAtUtc: new Date().toISOString().slice(11, 19) + ' UTC',
-            jobCode: 'IDEMPOTENT-SKIP',
-            ticketCode: duplicate.code,
-            queueTarget: 'duplicate-deduplicated',
-            aiCategoryLabel: duplicate.category,
-            aiConfidencePct: Number((duplicate.aiConfidence * 100).toFixed(1)),
-            assignedRoute: `${duplicate.assignedAgentTier} - ${duplicate.assignedAgentName}`,
-            slaMinutes: Math.ceil(duplicate.slaSecondsLeft / 60),
-            rawBody: {
-              status: 'accepted_idempotent',
-              deduplicated: true,
-              ticket_id: duplicate.code,
-              external_event_id: externalId,
-            },
-          };
-        }
-
-        const ai = inferAiClassification(JSON.stringify(rawPayload));
-        const nextNum = 2042 + tickets.length;
-        const ticketCode = `TK-${nextNum}`;
-        const jobCode = `JOB-${88415 + jobLogs.length}`;
-        const nowTime = new Date().toLocaleTimeString('en-US', {
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-        });
-
-        const title = `${eventName} — ${merchantName}`;
-        const description = `Automated telemetry webhook (${eventName}) ingested with payload keys: ${Object.keys(rawPayload).join(', ')}.`;
-
-        const newTicket: TicketItem = {
-          id: ticketCode.toLowerCase(),
-          code: ticketCode,
-          externalEventId: externalId,
-          title,
-          description,
-          merchantName,
-          source: 'WEBHOOK',
-          status: 'NEW',
-          priority: ai.priority,
-          category: ai.category,
-          aiClassified: true,
-          aiConfidence: ai.confidence,
-          aiSuggestedReply: ai.draft,
-          slaSecondsLeft: ai.slaMins * 60,
-          slaBreached: false,
-          assignedAgentName: ai.agentName,
-          assignedAgentInitials: ai.agentInitials,
-          assignedAgentTier: 'Tier 2',
-          accountManager: 'Carlos Méndez',
-          webhookEndpoint: 'https://api.rappiops.internal/v1/webhooks/ingest',
-          createdAtLabel: 'Just now',
-          createdAt: new Date().toISOString(),
-          messages: [
-            {
-              id: `msg-${Date.now()}`,
-              senderName: `${merchantName} (Webhook)`,
-              senderRoleLabel: `${merchantName} • Automated Webhook API`,
-              senderType: 'MERCHANT',
-              body: description,
-              payloadSnapshot: rawPayload,
-              createdAt: 'Just now',
-            },
-          ],
-          timelineEvents: [
-            {
-              id: `ev-${Date.now()}-1`,
-              eventType: 'INGESTED',
-              title: 'Received via Webhook',
-              subtitle: `${nowTime} • Webhook Ingestion API`,
-              colorTone: 'tertiary',
-              createdAt: nowTime,
-            },
-            {
-              id: `ev-${Date.now()}-2`,
-              eventType: 'AI_CLASSIFIED',
-              title: `AI Classified: ${ai.category} (${(ai.confidence * 100).toFixed(1)}%)`,
-              subtitle: `${nowTime} • OpsClassifier Worker`,
-              colorTone: 'primary',
-              createdAt: nowTime,
-            },
-            {
-              id: `ev-${Date.now()}-3`,
-              eventType: 'AUTO_ASSIGNED',
-              title: `Auto-assigned: ${ai.agentName}`,
-              subtitle: `${nowTime} • ${ai.routeLabel}`,
-              colorTone: 'secondary',
-              createdAt: nowTime,
-            },
-          ],
-        };
-
-        const newJob: JobLogItem = {
-          id: jobCode.toLowerCase(),
-          jobCode,
-          jobType: 'process-ticket',
-          ticketCode,
-          status: 'SUCCESS',
-          durationMs: 96,
-          attempts: 1,
-          maxAttempts: 3,
-          triggeredBy: `Webhook: ${eventName}`,
-          workerHost: 'worker-core-01',
-          payload: {
-            job_id: `${jobCode.toLowerCase()}_ingest`,
-            ticket_id: ticketCode,
-            event: eventName,
-            routed_to: ai.agentName,
-          },
-          createdAtLabel: 'Just now',
-          createdAt: new Date().toISOString(),
-        };
-
-        setTickets((prev) => [newTicket, ...prev]);
-        setJobLogs((prev) => [newJob, ...prev]);
-
-        const latencyMs = Math.max(78, Math.round(performance.now() - started));
+      const duplicate = demoTickets.find(
+        (t) => t.externalEventId && t.externalEventId === externalId,
+      );
+      if (duplicate) {
         return {
           status: 'accepted',
           httpCode: 202,
-          latencyMs,
+          latencyMs: Math.max(42, Math.round(performance.now() - started)),
           ingestedAtUtc: new Date().toISOString().slice(11, 19) + ' UTC',
-          jobCode,
-          ticketCode,
-          queueTarget:
-            ai.priority === 'CRITICAL'
-              ? 'urgent-notifications-queue'
-              : 'standard-triage-queue',
-          aiCategoryLabel: ai.category,
-          aiConfidencePct: Number((ai.confidence * 100).toFixed(1)),
-          assignedRoute: ai.routeLabel,
-          slaMinutes: ai.slaMins,
+          jobCode: 'IDEMPOTENT-SKIP',
+          ticketCode: duplicate.code,
+          queueTarget: 'duplicate-deduplicated',
+          aiCategoryLabel: duplicate.category,
+          aiConfidencePct: Number(
+            ((duplicate.aiConfidence ?? 0) * 100).toFixed(1),
+          ),
+          assignedRoute: `${duplicate.assignedAgentTier ?? 'Unassigned'} - ${duplicate.assignedAgentName ?? 'Sin asignar'}`,
+          slaMinutes: Math.ceil((duplicate.slaSecondsLeft ?? 0) / 60),
           rawBody: {
-            status: 'accepted',
-            job_id: `${jobCode.toLowerCase()}_ingest`,
-            ticket_id: ticketCode,
-            sla_timer_started: `${ai.slaMins}m`,
-            pipeline: 'bullmq_async_worker',
+            mode: 'demo_simulation',
+            status: 'accepted_idempotent',
+            deduplicated: true,
+            ticket_id: duplicate.code,
+            external_event_id: externalId,
           },
         };
       }
+
+      const now = Date.now();
+      const ai = inferDemoClassification(JSON.stringify(rawPayload));
+      const ticketCode = `TK-W${String(now).slice(-5)}`;
+      const jobCode = `JOB-W${String(now).slice(-5)}`;
+      const nowTime = new Date(now).toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+
+      const title = `${eventName} — ${merchantName}`;
+      const description = `Demo webhook (${eventName}) ingested with payload keys: ${Object.keys(rawPayload).join(', ')}.`;
+
+      const newTicket: TicketItem = {
+        id: `demo-wh-${now}`,
+        code: ticketCode,
+        externalEventId: externalId,
+        title,
+        description,
+        merchantName,
+        source: 'WEBHOOK',
+        status: 'NEW',
+        priority: ai.priority,
+        category: ai.category,
+        aiClassified: true,
+        aiConfidence: ai.confidence,
+        aiSuggestedReply: ai.draft,
+        slaStatus: 'RUNNING',
+        slaSecondsLeft: ai.slaMins * 60,
+        slaBreached: false,
+        slaDeadline: new Date(now + ai.slaMins * 60_000).toISOString(),
+        firstRespondedAt: null,
+        resolvedAt: null,
+        assignedAgentName: ai.agentName,
+        assignedAgentInitials: ai.agentInitials,
+        assignedAgentTier: 'Tier 2 (Demo)',
+        accountManager: 'Demo Account Manager',
+        webhookEndpoint: 'demo://webhook-simulator/local',
+        createdAtLabel: 'Just now',
+        createdAt: new Date(now).toISOString(),
+        messages: [
+          {
+            id: `msg-${now}`,
+            senderName: `${merchantName} (Demo Webhook)`,
+            senderRoleLabel: `${merchantName} • Demo Simulator`,
+            senderType: 'MERCHANT',
+            body: description,
+            payloadSnapshot: rawPayload,
+            createdAt: 'Just now',
+          },
+        ],
+        timelineEvents: [
+          {
+            id: `ev-${now}-1`,
+            eventType: 'INGESTED',
+            title: 'Simulated via Demo Webhook',
+            subtitle: `${nowTime} • Demo Simulator`,
+            colorTone: 'tertiary',
+            createdAt: nowTime,
+          },
+          {
+            id: `ev-${now}-2`,
+            eventType: 'AI_CLASSIFIED',
+            title: `Demo AI Classified: ${ai.category} (${(ai.confidence * 100).toFixed(1)}%)`,
+            subtitle: `${nowTime} • Demo Classifier`,
+            colorTone: 'primary',
+            createdAt: nowTime,
+          },
+        ],
+      };
+
+      const newJob: JobLogItem = {
+        id: jobCode.toLowerCase(),
+        jobCode,
+        jobType: 'process-ticket',
+        ticketCode,
+        status: 'SUCCESS',
+        durationMs: 96,
+        attempts: 1,
+        maxAttempts: 3,
+        triggeredBy: `Demo Webhook: ${eventName}`,
+        workerHost: 'demo-simulator',
+        payload: {
+          job_id: `${jobCode.toLowerCase()}_demo`,
+          ticket_id: ticketCode,
+          event: eventName,
+          routed_to: ai.agentName,
+        },
+        createdAtLabel: 'Just now',
+        createdAt: new Date(now).toISOString(),
+      };
+
+      setDemoTickets((prev) => [newTicket, ...prev]);
+      setDemoJobLogs((prev) => [newJob, ...prev]);
+
+      const latencyMs = Math.max(48, Math.round(performance.now() - started));
+      return {
+        status: 'accepted',
+        httpCode: 202,
+        latencyMs,
+        ingestedAtUtc: new Date(now).toISOString().slice(11, 19) + ' UTC',
+        jobCode,
+        ticketCode,
+        queueTarget:
+          ai.priority === 'CRITICAL'
+            ? 'urgent-notifications-queue (demo)'
+            : 'standard-triage-queue (demo)',
+        aiCategoryLabel: ai.category,
+        aiConfidencePct: Number((ai.confidence * 100).toFixed(1)),
+        assignedRoute: ai.routeLabel,
+        slaMinutes: ai.slaMins,
+        rawBody: {
+          mode: 'demo_simulation',
+          status: 'accepted',
+          job_id: `${jobCode.toLowerCase()}_demo`,
+          ticket_id: ticketCode,
+          sla_timer_started: `${ai.slaMins}m`,
+        },
+      };
     },
-    [jobLogs.length, tickets],
+    [appMode, demoTickets],
   );
 
   const replyToTicket = useCallback(
-    async (ticketId: string, body: string, closeTicket = false) => {
-      if (!body.trim()) return;
+    async (
+      ticketId: string,
+      body: string,
+      closeTicket = false,
+    ): Promise<TicketItem> => {
+      const trimmedBody = body.trim();
+      if (!trimmedBody) {
+        throw new Error('El mensaje de respuesta no puede estar vacío.');
+      }
+      if (pendingLockRef.current.has(ticketId)) {
+        throw new Error('Ya hay una operación en curso sobre este ticket.');
+      }
+
+      setTicketPendingFlag(ticketId, true);
+      const senderName = ROLE_DISPLAY_NAMES[currentRole];
+
       try {
-        const updated = await opsApi.addTicketReply(ticketId, {
-          senderName: 'Carlos Méndez (Ops Admin)',
-          body,
-          closeTicket,
-        });
-        setTickets((prev) =>
-          prev.map((tk) => (tk.id === ticketId ? updated : tk)),
-        );
-      } catch {
-        const nowTime = new Date().toLocaleTimeString('en-US', {
+        if (appMode === 'real') {
+          invalidateInFlightSync();
+          const updated = await opsApi.addTicketReply(ticketId, {
+            senderName,
+            senderType: 'AGENT',
+            body: trimmedBody,
+            closeTicket,
+          });
+          invalidateInFlightSync();
+          setRealTickets((prev) =>
+            prev.map((tk) => (tk.id === ticketId ? updated : tk)),
+          );
+          return updated;
+        }
+
+        const now = Date.now();
+        const nowIso = new Date(now).toISOString();
+        const nowTime = new Date(now).toLocaleTimeString('en-US', {
           hour: '2-digit',
           minute: '2-digit',
           second: '2-digit',
         });
-        setTickets((prev) =>
+
+        let updatedDemo: TicketItem | null = null;
+        setDemoTickets((prev) =>
           prev.map((tk) => {
             if (tk.id !== ticketId) return tk;
-            return {
+            if (tk.status === 'RESOLVED') {
+              throw new Error(
+                'El ticket ya está resuelto y no admite nuevos mensajes.',
+              );
+            }
+            const firstResp = tk.firstRespondedAt ?? nowIso;
+            const nextStatus: TicketStatus = closeTicket
+              ? 'RESOLVED'
+              : tk.status;
+            const nextTicket: TicketItem = {
               ...tk,
-              status: closeTicket ? 'RESOLVED' : 'ASSIGNED',
+              status: nextStatus,
+              firstRespondedAt: firstResp,
+              resolvedAt: closeTicket ? (tk.resolvedAt ?? nowIso) : tk.resolvedAt,
+              slaStatus: closeTicket ? 'RESOLVED' : 'RESPONDED',
+              slaSecondsLeft: null,
               messages: [
                 ...tk.messages,
                 {
-                  id: `msg-${Date.now()}`,
-                  senderName: 'Carlos Méndez (Ops Admin)',
-                  senderRoleLabel: 'RappiOps Internal Response',
+                  id: `msg-${now}`,
+                  senderName,
+                  senderRoleLabel: 'Demo Agent Response',
                   senderType: 'AGENT',
-                  body,
+                  body: trimmedBody,
                   createdAt: 'Just now',
                 },
               ],
               timelineEvents: [
                 ...tk.timelineEvents,
                 {
-                  id: `ev-${Date.now()}`,
+                  id: `ev-${now}`,
                   eventType: closeTicket ? 'STATUS_CHANGED' : 'AGENT_REPLIED',
                   title: closeTicket
-                    ? 'Agent Replied & Resolved Ticket'
-                    : 'First Response Sent to Merchant',
-                  subtitle: `${nowTime} • Carlos Méndez`,
+                    ? 'Agent Replied & Resolved Ticket (Demo)'
+                    : tk.firstRespondedAt
+                      ? 'Follow-up Response Sent (Demo)'
+                      : 'First Response Sent (Demo)',
+                  subtitle: `${nowTime} • ${senderName}`,
                   colorTone: 'tertiary',
                   createdAt: nowTime,
                 },
               ],
             };
+            updatedDemo = nextTicket;
+            return nextTicket;
           }),
         );
+
+        if (!updatedDemo) {
+          throw new Error('Ticket no encontrado en modo demo.');
+        }
+        return updatedDemo;
+      } finally {
+        setTicketPendingFlag(ticketId, false);
       }
     },
-    [],
+    [appMode, currentRole, invalidateInFlightSync, setTicketPendingFlag],
   );
 
   const changeTicketStatus = useCallback(
-    async (ticketId: string, status: TicketStatus) => {
+    async (ticketId: string, status: TicketStatus): Promise<TicketItem> => {
+      if (pendingLockRef.current.has(ticketId)) {
+        throw new Error('Ya hay una operación en curso sobre este ticket.');
+      }
+
+      setTicketPendingFlag(ticketId, true);
+
       try {
-        const updated = await opsApi.updateTicketStatus(ticketId, { status });
-        setTickets((prev) =>
-          prev.map((tk) => (tk.id === ticketId ? updated : tk)),
-        );
-      } catch {
-        const nowTime = new Date().toLocaleTimeString('en-US', {
+        if (appMode === 'real') {
+          invalidateInFlightSync();
+          const updated = await opsApi.updateTicketStatus(ticketId, { status });
+          invalidateInFlightSync();
+          setRealTickets((prev) =>
+            prev.map((tk) => (tk.id === ticketId ? updated : tk)),
+          );
+          return updated;
+        }
+
+        const now = Date.now();
+        const nowIso = new Date(now).toISOString();
+        const nowTime = new Date(now).toLocaleTimeString('en-US', {
           hour: '2-digit',
           minute: '2-digit',
           second: '2-digit',
         });
-        setTickets((prev) =>
+
+        let updatedDemo: TicketItem | null = null;
+        setDemoTickets((prev) =>
           prev.map((tk) => {
             if (tk.id !== ticketId) return tk;
-            return {
+            const nextTicket: TicketItem = {
               ...tk,
               status,
+              resolvedAt:
+                status === 'RESOLVED' ? (tk.resolvedAt ?? nowIso) : tk.resolvedAt,
+              slaStatus: status === 'RESOLVED' ? 'RESOLVED' : tk.slaStatus,
+              slaSecondsLeft: status === 'RESOLVED' ? null : tk.slaSecondsLeft,
               timelineEvents: [
                 ...tk.timelineEvents,
                 {
-                  id: `ev-${Date.now()}`,
+                  id: `ev-${now}`,
                   eventType: 'STATUS_CHANGED',
                   title:
                     status === 'ESCALATED'
-                      ? 'Escalated to Supervisor Queue'
-                      : `Status changed to ${status}`,
-                  subtitle: `${nowTime} • Manual Action`,
+                      ? 'Escalated to Supervisor Queue (Demo)'
+                      : `Status changed to ${status} (Demo)`,
+                  subtitle: `${nowTime} • Manual Demo Action`,
                   colorTone: status === 'ESCALATED' ? 'error' : 'tertiary',
                   createdAt: nowTime,
                 },
               ],
             };
+            updatedDemo = nextTicket;
+            return nextTicket;
           }),
         );
+
+        if (!updatedDemo) {
+          throw new Error('Ticket no encontrado en modo demo.');
+        }
+        return updatedDemo;
+      } finally {
+        setTicketPendingFlag(ticketId, false);
       }
     },
-    [],
+    [appMode, invalidateInFlightSync, setTicketPendingFlag],
   );
 
   const saveAutomationSettings = useCallback(
     async (
       nextConfig: AutomationConfigData,
       nextPolicies: SlaPolicyItem[],
-    ) => {
-      setAutomationConfig(nextConfig);
-      setSlaPolicies(nextPolicies);
-      try {
-        await opsApi.saveAutomations({
-          config: nextConfig,
-          slaPolicies: nextPolicies,
-        });
-      } catch {
-        // Guardado en estado reactivo local mientras el backend no esté activo
+    ): Promise<void> => {
+      if (appMode === 'real') {
+        throw new Error(
+          'Los endpoints de configuración de automatizaciones y SLA aún no están implementados en el backend. No se simuló ningún guardado.',
+        );
       }
+      setDemoAutomationConfig(nextConfig);
+      setDemoSlaPolicies(nextPolicies);
     },
-    [],
+    [appMode],
   );
 
-  const retryJob = useCallback(async (jobId: string) => {
-    try {
-      const updated = await opsApi.retryJob(jobId);
-      setJobLogs((prev) => prev.map((j) => (j.id === jobId ? updated : j)));
-    } catch {
-      setJobLogs((prev) =>
+  const retryJob = useCallback(
+    async (jobId: string): Promise<void> => {
+      if (appMode === 'real') {
+        throw new Error(
+          'La cola BullMQ y el reintento de jobs aún no están implementados en el backend.',
+        );
+      }
+      setDemoJobLogs((prev) =>
         prev.map((j) =>
           j.id === jobId
             ? {
@@ -636,43 +893,55 @@ export function OpsProvider({ children }: { children: React.ReactNode }) {
                 durationMs: 118,
                 errorCode: undefined,
                 errorMessage: undefined,
-                createdAtLabel: 'Retried just now',
+                createdAtLabel: 'Retried in demo',
               }
             : j,
         ),
       );
-    }
-  }, []);
+    },
+    [appMode],
+  );
 
-  const retryAllFailedJobs = useCallback(async () => {
-    try {
-      const updated = await opsApi.retryAllFailedJobs();
-      setJobLogs(updated);
-    } catch {
-      setJobLogs((prev) =>
-        prev.map((j) =>
-          j.status === 'FAILED'
-            ? {
-                ...j,
-                status: 'SUCCESS',
-                durationMs: 112,
-                errorCode: undefined,
-                errorMessage: undefined,
-                createdAtLabel: 'Retried just now',
-              }
-            : j,
-        ),
+  const retryAllFailedJobs = useCallback(async (): Promise<void> => {
+    if (appMode === 'real') {
+      throw new Error(
+        'La cola BullMQ y el reintento masivo de jobs aún no están implementados en el backend.',
       );
     }
-  }, []);
+    setDemoJobLogs((prev) =>
+      prev.map((j) =>
+        j.status === 'FAILED'
+          ? {
+              ...j,
+              status: 'SUCCESS',
+              durationMs: 112,
+              errorCode: undefined,
+              errorMessage: undefined,
+              createdAtLabel: 'Retried in demo',
+            }
+          : j,
+      ),
+    );
+  }, [appMode]);
+
+  const tickets = appMode === 'real' ? realTickets : demoTickets;
+  const jobLogs = appMode === 'real' ? [] : demoJobLogs;
 
   const value = useMemo<OpsContextValue>(
     () => ({
+      appMode,
+      setAppMode,
+      connection,
+      nowMs,
       tickets,
-      automationConfig,
-      slaPolicies,
+      ticketsLoading,
+      ticketsError,
+      refreshTickets,
+      isCreatingTicket,
+      isTicketPending,
+      automationConfig: demoAutomationConfig,
+      slaPolicies: demoSlaPolicies,
       jobLogs,
-      backendConnected,
       globalSearch,
       setGlobalSearch,
       currentRole,
@@ -686,11 +955,19 @@ export function OpsProvider({ children }: { children: React.ReactNode }) {
       retryAllFailedJobs,
     }),
     [
+      appMode,
+      setAppMode,
+      connection,
+      nowMs,
       tickets,
-      automationConfig,
-      slaPolicies,
+      ticketsLoading,
+      ticketsError,
+      refreshTickets,
+      isCreatingTicket,
+      isTicketPending,
+      demoAutomationConfig,
+      demoSlaPolicies,
       jobLogs,
-      backendConnected,
       globalSearch,
       currentRole,
       createWebTicket,
@@ -712,12 +989,4 @@ export function useOps() {
     throw new Error('useOps debe usarse dentro de <OpsProvider>');
   }
   return ctx;
-}
-
-export function formatSlaTimer(seconds: number): string {
-  if (seconds <= 0) return 'BREACHED';
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = seconds % 60;
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} left`;
 }

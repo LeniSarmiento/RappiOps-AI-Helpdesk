@@ -1,20 +1,33 @@
 import { Controller, Get } from '@nestjs/common';
-import { HealthService } from './health.service';
+import {
+  HealthService,
+  LivenessResponse,
+  ReadinessResponse,
+} from './health.service';
 
 /**
- * CONTROLADOR (HealthController)
- * Un Controlador SOLO recibe la petición HTTP y devuelve la respuesta.
- * Nunca ponemos consultas SQL ni reglas pesadas aquí: para eso delega al Servicio.
- *
- * @Controller('health') + prefijo global 'api' => Ruta final: GET /api/health
+ * Endpoints de estado del backend:
+ * - GET /api/health/live: comprobación de actividad del proceso HTTP (liveness).
+ * - GET /api/health y GET /api/health/ready: disponibilidad operativa real (readiness),
+ *   verificando conectividad con PostgreSQL (devuelve 503 si la base de datos falla)
+ *   e informando explícitamente que los workers aún no están implementados.
  */
 @Controller('health')
 export class HealthController {
-  // Inyección de Dependencias: NestJS crea HealthService automáticamente y nos lo pasa aquí
   constructor(private readonly healthService: HealthService) {}
 
   @Get()
-  checkStatus() {
-    return this.healthService.getSystemHealth();
+  checkReadiness(): Promise<ReadinessResponse> {
+    return this.healthService.getReadiness();
+  }
+
+  @Get('live')
+  checkLiveness(): LivenessResponse {
+    return this.healthService.getLiveness();
+  }
+
+  @Get('ready')
+  checkReady(): Promise<ReadinessResponse> {
+    return this.healthService.getReadiness();
   }
 }

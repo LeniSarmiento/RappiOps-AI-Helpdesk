@@ -1,10 +1,11 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import Link from 'next/link';
-import { formatSlaTimer, useOps } from '@/context/OpsContext';
+import { useOps } from '@/context/OpsContext';
+import { computeTicketSlaView } from '@/lib/sla';
 
-const WEEKLY_DATA = [
+const DEMO_WEEKLY_DATA = [
   { day: 'Mon', tickets: 136, breaches: 12, tPct: 68, bPct: 6 },
   { day: 'Tue', tickets: 164, breaches: 18, tPct: 82, bPct: 9 },
   { day: 'Wed', tickets: 148, breaches: 10, tPct: 74, bPct: 5 },
@@ -14,23 +15,124 @@ const WEEKLY_DATA = [
   { day: 'Sun', tickets: 126, breaches: 6, tPct: 63, bPct: 3 },
 ];
 
+function getSlaBadgeClasses(badgeTone: string): string {
+  switch (badgeTone) {
+    case 'resolved':
+      return 'bg-emerald-100 text-emerald-800';
+    case 'responded':
+      return 'bg-tertiary-fixed text-on-tertiary-fixed-variant';
+    case 'overdue':
+    case 'urgent':
+      return 'bg-error-container text-on-error-container';
+    case 'running':
+      return 'bg-primary-fixed text-on-primary-fixed-variant';
+    default:
+      return 'bg-surface-container text-on-surface-variant';
+  }
+}
+
 export default function DashboardPage() {
-  const { tickets, jobLogs } = useOps();
+  const {
+    appMode,
+    nowMs,
+    tickets,
+    ticketsLoading,
+    ticketsError,
+    refreshTickets,
+    jobLogs,
+  } = useOps();
 
-  const openTickets = tickets.filter((t) => t.status !== 'RESOLVED');
-  const breachedCount = tickets.filter((t) => t.slaBreached).length;
-  const slaCompliance =
-    tickets.length > 0
-      ? (((tickets.length - breachedCount) / tickets.length) * 100).toFixed(1)
-      : '98.0';
-  const aiRoutedCount = 121 + tickets.filter((t) => t.aiClassified).length;
+  const openTickets = useMemo(
+    () => tickets.filter((t) => t.status !== 'RESOLVED'),
+    [tickets],
+  );
 
-  const urgentAlerts = [...openTickets]
-    .sort((a, b) => a.slaSecondsLeft - b.slaSecondsLeft)
-    .slice(0, 3);
+  const ticketsWithConfiguredSla = useMemo(
+    () => tickets.filter((t) => t.slaDeadline !== null || t.slaBreached),
+    [tickets],
+  );
+
+  const breachedCount = useMemo(
+    () => ticketsWithConfiguredSla.filter((t) => t.slaBreached).length,
+    [ticketsWithConfiguredSla],
+  );
+
+  const slaComplianceLabel = useMemo(() => {
+    if (ticketsWithConfiguredSla.length === 0) {
+      return appMode === 'demo' ? '98.0%' : 'Sin SLA';
+    }
+    const pct =
+      ((ticketsWithConfiguredSla.length - breachedCount) /
+        ticketsWithConfiguredSla.length) *
+      100;
+    return `${pct.toFixed(1)}%`;
+  }, [appMode, breachedCount, ticketsWithConfiguredSla.length]);
+
+  const avgFirstResponseLabel = useMemo(() => {
+    const responded = tickets.filter((t) => t.firstRespondedAt !== null);
+    if (responded.length === 0) {
+      return appMode === 'demo' ? '14m' : '—';
+    }
+    const totalMins = responded.reduce((acc, tk) => {
+      const diffMs = Math.max(
+        0,
+        Date.parse(tk.firstRespondedAt!) - Date.parse(tk.createdAt),
+      );
+      return acc + diffMs / 60_000;
+    }, 0);
+    const avgMins = Math.round(totalMins / responded.length);
+    return avgMins < 1 ? '<1m' : `${avgMins}m`;
+  }, [appMode, tickets]);
+
+  const aiRoutedCount = useMemo(() => {
+    const classified = tickets.filter((t) => t.aiClassified).length;
+    return appMode === 'demo' ? 121 + classified : classified;
+  }, [appMode, tickets]);
+
+  const urgentAlerts = useMemo(() => {
+    return openTickets
+      .map((tk) => ({ tk, sla: computeTicketSlaView(tk, nowMs) }))
+      .filter(
+        ({ tk, sla }) =>
+          tk.priority === 'CRITICAL' ||
+          tk.status === 'ESCALATED' ||
+          sla.isUrgent,
+      )
+      .sort((a, b) => {
+        const aRank =
+          a.sla.secondsLeft !== null
+            ? a.sla.secondsLeft
+            : Number.POSITIVE_INFINITY;
+        const bRank =
+          b.sla.secondsLeft !== null
+            ? b.sla.secondsLeft
+            : Number.POSITIVE_INFINITY;
+        if (aRank !== bRank) {
+          return aRank - bRank;
+        }
+        return Date.parse(b.tk.createdAt) - Date.parse(a.tk.createdAt);
+      })
+      .slice(0, 3);
+  }, [nowMs, openTickets]);
 
   return (
     <div className="flex flex-col w-full py-space-lg">
+      {appMode === 'real' && ticketsError && (
+        <div className="mb-space-md p-space-md rounded-xl bg-error-container text-on-error-container flex flex-wrap items-center justify-between gap-space-sm">
+          <div className="flex items-center gap-2 font-body-sm text-body-sm">
+            <span className="material-symbols-outlined text-error">error</span>
+            <span>{ticketsError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refreshTickets()}
+            className="px-space-md py-1.5 rounded-lg bg-error text-on-error font-label-md text-label-md font-semibold hover:opacity-90 transition-opacity"
+          >
+            Reintentar conexión
+          </button>
+        </div>
+      )}
+
       {/* 4 KPI Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
         <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-space-md hover:shadow-md transition-shadow">
@@ -49,10 +151,7 @@ export default function DashboardPage() {
               {openTickets.length}
             </span>
             <span className="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm tabular-nums">
-              <span className="material-symbols-outlined text-label-sm">
-                trending_down
-              </span>
-              -4.2% vs last wk
+              {appMode === 'demo' ? 'Simulado' : `${tickets.length} total`}
             </span>
           </div>
         </div>
@@ -70,13 +169,12 @@ export default function DashboardPage() {
           </div>
           <div className="flex items-baseline justify-between gap-space-sm">
             <span className="font-headline-lg text-headline-lg text-on-surface tabular-nums">
-              {slaCompliance}%
+              {slaComplianceLabel}
             </span>
-            <span className="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm tabular-nums">
-              <span className="material-symbols-outlined text-label-sm">
-                trending_up
-              </span>
-              +1.8%
+            <span className="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm tabular-nums">
+              {ticketsWithConfiguredSla.length > 0
+                ? `${ticketsWithConfiguredSla.length} con SLA`
+                : 'Políticas pendientes'}
             </span>
           </div>
         </div>
@@ -94,13 +192,13 @@ export default function DashboardPage() {
           </div>
           <div className="flex items-baseline justify-between gap-space-sm">
             <span className="font-headline-lg text-headline-lg text-on-surface tabular-nums">
-              14m
+              {avgFirstResponseLabel}
             </span>
-            <span className="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm tabular-nums">
-              <span className="material-symbols-outlined text-label-sm">
-                bolt
-              </span>
-              -2m
+            <span className="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm tabular-nums">
+              {
+                tickets.filter((t) => t.firstRespondedAt !== null).length
+              }{' '}
+              atendidos
             </span>
           </div>
         </div>
@@ -108,7 +206,7 @@ export default function DashboardPage() {
         <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-space-md hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
             <span className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">
-              AI Auto-Routed Today
+              AI Auto-Routed
             </span>
             <div className="w-8 h-8 rounded-lg bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center">
               <span className="material-symbols-outlined icon-filled text-title-md">
@@ -120,11 +218,10 @@ export default function DashboardPage() {
             <span className="font-headline-lg text-headline-lg text-on-surface tabular-nums">
               {aiRoutedCount}
             </span>
-            <span className="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm tabular-nums">
-              <span className="material-symbols-outlined text-label-sm">
-                trending_up
-              </span>
-              +{jobLogs.length} jobs
+            <span className="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm tabular-nums">
+              {appMode === 'demo'
+                ? `+${jobLogs.length} demo jobs`
+                : 'Workers pendientes'}
             </span>
           </div>
         </div>
@@ -139,7 +236,9 @@ export default function DashboardPage() {
                 Tickets Volume vs. SLA Breaches (Last 7 Days)
               </h2>
               <p className="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
-                Daily automated &amp; manual triage throughput
+                {appMode === 'demo'
+                  ? 'Serie ilustrativa de demostración'
+                  : 'Métricas históricas agregadas pendientes; usa la tabla inferior para ver datos reales'}
               </p>
             </div>
             <div className="flex items-center gap-space-md">
@@ -161,7 +260,10 @@ export default function DashboardPage() {
           <div className="relative w-full h-64 flex flex-col justify-end">
             <div className="absolute inset-0 flex flex-col justify-between pointer-events-none pb-6">
               {[200, 150, 100, 50, 0].map((val) => (
-                <div key={val} className="flex items-center gap-space-sm w-full">
+                <div
+                  key={val}
+                  className="flex items-center gap-space-sm w-full"
+                >
                   <span className="font-label-sm text-label-sm text-on-surface-variant tabular-nums w-7 text-right">
                     {val}
                   </span>
@@ -170,7 +272,7 @@ export default function DashboardPage() {
               ))}
             </div>
             <div className="relative z-10 flex items-end justify-between gap-space-sm pl-9 pr-space-sm h-full pt-2 pb-6">
-              {WEEKLY_DATA.map((item) => (
+              {DEMO_WEEKLY_DATA.map((item) => (
                 <div
                   key={item.day}
                   className="flex-1 flex flex-col items-center h-full justify-end group"
@@ -178,13 +280,15 @@ export default function DashboardPage() {
                   <div className="w-full max-w-[44px] flex items-end justify-center gap-1 h-full">
                     <div
                       className="w-1/2 bg-primary-container rounded-t-md transition-all duration-300 group-hover:bg-primary"
-                      style={{ height: `${item.tPct}%` }}
-                      title={`${item.day}: ${item.tickets} Tickets`}
+                      style={{
+                        height: appMode === 'demo' ? `${item.tPct}%` : '4%',
+                      }}
                     />
                     <div
                       className="w-1/2 bg-surface-container-highest rounded-t-md transition-all duration-300 group-hover:bg-secondary-fixed-dim"
-                      style={{ height: `${item.bPct}%` }}
-                      title={`${item.day}: ${item.breaches} Breaches`}
+                      style={{
+                        height: appMode === 'demo' ? `${item.bPct}%` : '2%',
+                      }}
                     />
                   </div>
                   <span className="font-label-sm text-label-sm text-on-surface-variant mt-space-sm">
@@ -212,11 +316,14 @@ export default function DashboardPage() {
             </span>
           </div>
 
-          <div className="flex flex-col gap-space-sm">
-            {urgentAlerts.map((tk) => {
-              const isCritical =
-                tk.priority === 'CRITICAL' || tk.slaSecondsLeft < 1200;
-              return (
+          {urgentAlerts.length === 0 ? (
+            <div className="flex-1 flex items-center justify-center p-space-md rounded-lg bg-surface-container-low text-on-surface-variant font-body-sm text-body-sm text-center">
+              No hay alertas críticas ni tickets con SLA vencido en este
+              momento.
+            </div>
+          ) : (
+            <div className="flex flex-col gap-space-sm">
+              {urgentAlerts.map(({ tk, sla }) => (
                 <Link
                   key={tk.id}
                   href={`/tickets?selected=${tk.code}`}
@@ -227,20 +334,11 @@ export default function DashboardPage() {
                       #{tk.code}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full font-label-sm text-label-sm tabular-nums ${
-                        isCritical
-                          ? 'bg-error-container text-on-error-container'
-                          : 'bg-primary-fixed text-on-primary-fixed-variant'
-                      }`}
+                      className={`inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full font-label-sm text-label-sm tabular-nums ${getSlaBadgeClasses(
+                        sla.badgeTone,
+                      )}`}
                     >
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full ${
-                          isCritical
-                            ? 'bg-error animate-pulse'
-                            : 'bg-primary-container'
-                        }`}
-                      />
-                      {formatSlaTimer(tk.slaSecondsLeft)}
+                      {sla.label}
                     </span>
                   </div>
                   <p className="font-title-md text-title-md text-on-surface truncate">
@@ -255,21 +353,23 @@ export default function DashboardPage() {
                     </span>
                   </div>
                 </Link>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Bottom Table: Recent Automated Tickets */}
+      {/* Bottom Table: Recent Operational Tickets */}
       <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm mt-space-lg">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm mb-space-md">
           <div>
             <h2 className="font-headline-sm text-headline-sm text-on-surface">
-              Recent Automated Tickets
+              Recent Operational Tickets
             </h2>
             <p className="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
-              Live feed of AI-classified and auto-assigned operational requests
+              {appMode === 'real'
+                ? 'Tickets persistidos en PostgreSQL (sin mezclar datos simulados)'
+                : ' Tickets simulados en Modo Demo'}
             </p>
           </div>
           <Link
@@ -292,70 +392,94 @@ export default function DashboardPage() {
                 </th>
                 <th className="py-space-sm px-space-md">Merchant Name</th>
                 <th className="py-space-sm px-space-md">Source</th>
-                <th className="py-space-sm px-space-md">AI Category</th>
+                <th className="py-space-sm px-space-md">Category</th>
                 <th className="py-space-sm px-space-md">Assigned Agent</th>
                 <th className="py-space-sm px-space-md rounded-r-lg text-right">
-                  SLA Timer
+                  SLA Status
                 </th>
               </tr>
             </thead>
             <tbody className="font-body-md text-body-md text-on-surface divide-y divide-surface-container-low">
-              {tickets.slice(0, 6).map((tk) => (
-                <tr
-                  key={tk.id}
-                  className="hover:bg-surface-container-low transition-colors"
-                >
-                  <td className="py-space-md px-space-md font-title-md text-title-md text-primary tabular-nums">
-                    <Link
-                      href={`/tickets?selected=${tk.code}`}
-                      className="hover:underline"
-                    >
-                      #{tk.code}
-                    </Link>
-                  </td>
-                  <td className="py-space-md px-space-md font-title-md text-title-md">
-                    {tk.merchantName}
-                  </td>
-                  <td className="py-space-md px-space-md">
-                    <span className="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
-                      <span className="material-symbols-outlined text-label-sm">
-                        {tk.source === 'WEBHOOK' ? 'webhook' : 'language'}
-                      </span>
-                      {tk.source === 'WEBHOOK' ? 'Webhook' : 'Web'}
-                    </span>
-                  </td>
-                  <td className="py-space-md px-space-md">
-                    <span className="px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">
-                      {tk.category}
-                    </span>
-                  </td>
-                  <td className="py-space-md px-space-md">
-                    <div className="flex items-center gap-space-sm">
-                      <div className="w-7 h-7 rounded-full bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center font-label-sm text-label-sm">
-                        {tk.assignedAgentInitials}
-                      </div>
-                      <span className="font-body-sm text-body-sm">
-                        {tk.assignedAgentName}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="py-space-md px-space-md text-right">
-                    <span
-                      className={`inline-flex items-center px-space-sm py-0.5 rounded-full font-label-sm text-label-sm tabular-nums ${
-                        tk.status === 'RESOLVED'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : tk.slaSecondsLeft < 1200
-                            ? 'bg-error-container text-on-error-container'
-                            : 'bg-tertiary-fixed text-on-tertiary-fixed-variant'
-                      }`}
-                    >
-                      {tk.status === 'RESOLVED'
-                        ? 'RESOLVED'
-                        : formatSlaTimer(tk.slaSecondsLeft)}
-                    </span>
+              {ticketsLoading && tickets.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="py-space-lg text-center text-on-surface-variant"
+                  >
+                    Cargando tickets desde el backend...
                   </td>
                 </tr>
-              ))}
+              ) : tickets.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="py-space-lg text-center text-on-surface-variant"
+                  >
+                    No hay tickets registrados. Usa{' '}
+                    <Link
+                      href="/submit?tab=web"
+                      className="text-primary font-semibold hover:underline"
+                    >
+                      New Ticket
+                    </Link>{' '}
+                    para crear el primero.
+                  </td>
+                </tr>
+              ) : (
+                tickets.slice(0, 6).map((tk) => {
+                  const sla = computeTicketSlaView(tk, nowMs);
+                  return (
+                    <tr
+                      key={tk.id}
+                      className="hover:bg-surface-container-low transition-colors"
+                    >
+                      <td className="py-space-md px-space-md font-title-md text-title-md text-primary tabular-nums">
+                        <Link
+                          href={`/tickets?selected=${tk.code}`}
+                          className="hover:underline"
+                        >
+                          #{tk.code}
+                        </Link>
+                      </td>
+                      <td className="py-space-md px-space-md font-title-md text-title-md">
+                        {tk.merchantName}
+                      </td>
+                      <td className="py-space-md px-space-md">
+                        <span className="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                          <span className="material-symbols-outlined text-label-sm">
+                            {tk.source === 'WEBHOOK' ? 'webhook' : 'language'}
+                          </span>
+                          {tk.source === 'WEBHOOK' ? 'Webhook' : 'Web'}
+                        </span>
+                      </td>
+                      <td className="py-space-md px-space-md">
+                        <span className="px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">
+                          {tk.category}
+                        </span>
+                      </td>
+                      <td className="py-space-md px-space-md">
+                        <div className="flex items-center gap-space-sm">
+                          <div className="w-7 h-7 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-label-sm text-label-sm">
+                            {tk.assignedAgentInitials ?? '--'}
+                          </div>
+                          <span className="font-body-sm text-body-sm">
+                            {tk.assignedAgentName ?? 'Sin asignar'}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-space-md px-space-md text-right">
+                        <span
+                          className={`inline-flex items-center px-space-sm py-0.5 rounded-full font-label-sm text-label-sm tabular-nums ${getSlaBadgeClasses(
+                            sla.badgeTone,
+                          )}`}
+                        >
+                          {sla.label}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>

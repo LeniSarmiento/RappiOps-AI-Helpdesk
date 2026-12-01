@@ -6,11 +6,13 @@ import { useOps } from '@/context/OpsContext';
 import { JobStatus } from '@/types/ops';
 
 export default function LogsPage() {
-  const { jobLogs, retryJob, retryAllFailedJobs } = useOps();
+  const { appMode, setAppMode, jobLogs, retryJob, retryAllFailedJobs } =
+    useOps();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | JobStatus>('ALL');
   const [selectedId, setSelectedId] = useState<string>(jobLogs[0]?.id || '');
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
   const filteredLogs = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -26,15 +28,37 @@ export default function LogsPage() {
   }, [jobLogs, search, statusFilter]);
 
   const activeJob =
-    filteredLogs.find((j) => j.id === selectedId) ||
-    filteredLogs[0] ||
-    jobLogs[0];
+    filteredLogs.find((j) => j.id === selectedId) || filteredLogs[0];
 
   const failedCount = jobLogs.filter((j) => j.status === 'FAILED').length;
   const successRate =
     jobLogs.length > 0
       ? (((jobLogs.length - failedCount) / jobLogs.length) * 100).toFixed(1)
-      : '100.0';
+      : '—';
+
+  const handleRetryOne = async (jobId: string) => {
+    setErrorBanner(null);
+    try {
+      await retryJob(jobId);
+    } catch (err) {
+      setErrorBanner(
+        err instanceof Error ? err.message : 'No fue posible reintentar el job.',
+      );
+    }
+  };
+
+  const handleRetryAll = async () => {
+    setErrorBanner(null);
+    try {
+      await retryAllFailedJobs();
+    } catch (err) {
+      setErrorBanner(
+        err instanceof Error
+          ? err.message
+          : 'No fue posible reintentar los jobs.',
+      );
+    }
+  };
 
   return (
     <div className="flex flex-col w-full pb-space-xl pt-space-md">
@@ -60,11 +84,36 @@ export default function LogsPage() {
               Background Jobs &amp; Automation Logs
             </h1>
             <p className="font-body-md text-body-md text-on-surface-variant mt-0.5">
-              Real-time execution telemetry, BullMQ worker throughput, and
-              Dead-Letter Queue retry controls.
+              {appMode === 'real'
+                ? 'Estado real de ejecuciones asíncronas (módulo de colas pendiente de implementación).'
+                : 'Simulación interactiva de jobs y reintentos en Modo Demo.'}
             </p>
           </div>
         </div>
+
+        {appMode === 'real' && (
+          <div className="p-space-md rounded-xl bg-surface-container-lowest border border-surface-variant flex flex-wrap items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface">
+            <span>
+              <strong>Workers no implementados:</strong> La cola BullMQ y el
+              endpoint <code>/api/logs</code> corresponden a una etapa
+              posterior. En Modo Real no se muestran ejecuciones ni reintentos
+              ficticios.
+            </span>
+            <button
+              type="button"
+              onClick={() => setAppMode('demo')}
+              className="px-3 py-1.5 rounded-lg bg-amber-500 text-white font-label-md text-label-md font-semibold"
+            >
+              Explorar en Modo Demo
+            </button>
+          </div>
+        )}
+
+        {errorBanner && (
+          <div className="p-space-sm rounded-lg bg-error-container text-on-error-container font-label-md text-label-md">
+            {errorBanner}
+          </div>
+        )}
       </div>
 
       {/* 3 KPI Overview Cards */}
@@ -72,10 +121,10 @@ export default function LogsPage() {
         <div className="flex items-center justify-between p-space-md bg-surface-container-lowest rounded-xl shadow-sm">
           <div className="flex flex-col gap-1">
             <span className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">
-              Total Jobs (Session)
+              Total Jobs
             </span>
             <span className="font-headline-lg text-headline-lg text-on-surface font-bold tabular-nums">
-              {1415 + jobLogs.length}
+              {jobLogs.length}
             </span>
           </div>
           <div className="w-12 h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed">
@@ -91,7 +140,7 @@ export default function LogsPage() {
               Success Rate
             </span>
             <span className="font-headline-lg text-headline-lg text-on-surface font-bold tabular-nums">
-              {successRate}%
+              {successRate === '—' ? '—' : `${successRate}%`}
             </span>
           </div>
           <div className="w-12 h-12 rounded-xl bg-secondary-container flex items-center justify-center text-on-secondary-container">
@@ -111,7 +160,11 @@ export default function LogsPage() {
                 {failedCount}
               </span>
               <span className="text-label-sm font-label-sm font-semibold text-error">
-                {failedCount > 0 ? 'Requires attention' : 'All healthy'}
+                {appMode === 'real'
+                  ? 'Sin cola activa'
+                  : failedCount > 0
+                    ? 'Requires attention'
+                    : 'All healthy'}
               </span>
             </div>
           </div>
@@ -155,8 +208,8 @@ export default function LogsPage() {
 
         <button
           type="button"
-          disabled={failedCount === 0}
-          onClick={retryAllFailedJobs}
+          disabled={failedCount === 0 || appMode === 'real'}
+          onClick={() => void handleRetryAll()}
           className="flex items-center gap-space-xs px-space-md py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-semibold transition-colors shadow-sm disabled:opacity-40"
         >
           <span className="material-symbols-outlined text-title-md">
@@ -166,219 +219,213 @@ export default function LogsPage() {
         </button>
       </div>
 
-      {/* Split View: Table + Job Inspector Drawer */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-md items-start">
-        <div className="lg:col-span-8 bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-surface-container-low/60 text-on-surface-variant font-label-sm text-label-sm tracking-wider uppercase">
-                  <th className="py-space-sm px-space-md">Job ID</th>
-                  <th className="py-space-sm px-space-md">Job Type</th>
-                  <th className="py-space-sm px-space-md">Ticket</th>
-                  <th className="py-space-sm px-space-md">Status</th>
-                  <th className="py-space-sm px-space-md">Duration</th>
-                  <th className="py-space-sm px-space-md">Time</th>
-                  <th className="py-space-sm px-space-md text-right">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-surface-container-low font-body-sm text-body-sm text-on-surface">
-                {filteredLogs.map((job) => {
-                  const isSelected = activeJob?.id === job.id;
-                  return (
-                    <tr
-                      key={job.id}
-                      onClick={() => setSelectedId(job.id)}
-                      className={`cursor-pointer transition-colors ${
-                        isSelected
-                          ? 'bg-primary-fixed/25'
-                          : job.status === 'FAILED'
-                            ? 'bg-error-container/15 hover:bg-error-container/25'
-                            : 'hover:bg-surface-container-low/50'
+      {filteredLogs.length === 0 ? (
+        <div className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm text-center text-on-surface-variant">
+          {appMode === 'real'
+            ? 'No hay registros de jobs disponibles porque los workers asíncronos aún no están implementados.'
+            : 'No hay logs simulados para el filtro seleccionado.'}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-md items-start">
+          <div className="lg:col-span-8 bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-surface-container-low/60 text-on-surface-variant font-label-sm text-label-sm tracking-wider uppercase">
+                    <th className="py-space-sm px-space-md">Job ID</th>
+                    <th className="py-space-sm px-space-md">Job Type</th>
+                    <th className="py-space-sm px-space-md">Ticket</th>
+                    <th className="py-space-sm px-space-md">Status</th>
+                    <th className="py-space-sm px-space-md">Duration</th>
+                    <th className="py-space-sm px-space-md">Time</th>
+                    <th className="py-space-sm px-space-md text-right">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-surface-container-low font-body-sm text-body-sm text-on-surface">
+                  {filteredLogs.map((job) => {
+                    const isSelected = activeJob?.id === job.id;
+                    return (
+                      <tr
+                        key={job.id}
+                        onClick={() => setSelectedId(job.id)}
+                        className={`cursor-pointer transition-colors ${
+                          isSelected
+                            ? 'bg-primary-fixed/25'
+                            : job.status === 'FAILED'
+                              ? 'bg-error-container/15 hover:bg-error-container/25'
+                              : 'hover:bg-surface-container-low/50'
+                        }`}
+                      >
+                        <td className="py-space-sm px-space-md font-mono text-label-md font-bold">
+                          #{job.jobCode}
+                        </td>
+                        <td className="py-space-sm px-space-md">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-medium">
+                            {job.jobType}
+                          </span>
+                        </td>
+                        <td className="py-space-sm px-space-md">
+                          {job.ticketCode ? (
+                            <Link
+                              href={`/tickets?selected=${job.ticketCode}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="font-semibold text-primary hover:underline"
+                            >
+                              #{job.ticketCode}
+                            </Link>
+                          ) : (
+                            '—'
+                          )}
+                        </td>
+                        <td className="py-space-sm px-space-md">
+                          <span
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-label-sm text-label-sm font-bold ${
+                              job.status === 'FAILED'
+                                ? 'bg-error-container text-error'
+                                : job.status === 'RETRYING'
+                                  ? 'bg-primary-fixed text-on-primary-fixed-variant'
+                                  : 'bg-tertiary-fixed text-on-tertiary-fixed'
+                            }`}
+                          >
+                            {job.status}
+                          </span>
+                        </td>
+                        <td className="py-space-sm px-space-md font-mono text-on-surface-variant">
+                          {job.durationMs}ms
+                        </td>
+                        <td className="py-space-sm px-space-md text-on-surface-variant">
+                          {job.createdAtLabel}
+                        </td>
+                        <td className="py-space-sm px-space-md text-right">
+                          {job.status === 'FAILED' ? (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                void handleRetryOne(job.id);
+                              }}
+                              className="px-2 py-1 rounded bg-error text-on-error hover:bg-primary font-label-sm text-label-sm font-semibold inline-flex items-center gap-1"
+                            >
+                              <span className="material-symbols-outlined text-label-sm">
+                                replay
+                              </span>
+                              <span>Retry</span>
+                            </button>
+                          ) : (
+                            <span className="material-symbols-outlined text-title-md text-on-surface-variant">
+                              visibility
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {activeJob && (
+            <div className="lg:col-span-4 bg-surface-container-lowest rounded-xl shadow-md p-space-md flex flex-col gap-space-md">
+              <div className="flex items-start justify-between">
+                <div className="flex flex-col gap-0.5">
+                  <div className="flex items-center gap-space-xs">
+                    <span className="font-title-lg text-title-lg text-on-surface font-bold">
+                      Job Inspector
+                    </span>
+                    <span
+                      className={`px-1.5 py-0.5 rounded font-mono font-bold text-label-sm ${
+                        activeJob.status === 'FAILED'
+                          ? 'bg-error-container text-error'
+                          : 'bg-tertiary-fixed text-on-tertiary-fixed'
                       }`}
                     >
-                      <td className="py-space-sm px-space-md font-mono text-label-md font-bold">
-                        #{job.jobCode}
-                      </td>
-                      <td className="py-space-sm px-space-md">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-medium">
-                          {job.jobType}
-                        </span>
-                      </td>
-                      <td className="py-space-sm px-space-md">
-                        {job.ticketCode ? (
-                          <Link
-                            href={`/tickets?selected=${job.ticketCode}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="font-semibold text-primary hover:underline"
-                          >
-                            #{job.ticketCode}
-                          </Link>
-                        ) : (
-                          '—'
-                        )}
-                      </td>
-                      <td className="py-space-sm px-space-md">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-label-sm text-label-sm font-bold ${
-                            job.status === 'FAILED'
-                              ? 'bg-error-container text-error'
-                              : job.status === 'RETRYING'
-                                ? 'bg-primary-fixed text-on-primary-fixed-variant'
-                                : 'bg-tertiary-fixed text-on-tertiary-fixed'
-                          }`}
-                        >
-                          {job.status}
-                        </span>
-                      </td>
-                      <td className="py-space-sm px-space-md font-mono text-on-surface-variant">
-                        {job.durationMs}ms
-                      </td>
-                      <td className="py-space-sm px-space-md text-on-surface-variant">
-                        {job.createdAtLabel}
-                      </td>
-                      <td className="py-space-sm px-space-md text-right">
-                        {job.status === 'FAILED' ? (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              retryJob(job.id);
-                            }}
-                            className="px-2 py-1 rounded bg-error text-on-error hover:bg-primary font-label-sm text-label-sm font-semibold inline-flex items-center gap-1"
-                          >
-                            <span className="material-symbols-outlined text-label-sm">
-                              replay
-                            </span>
-                            <span>Retry</span>
-                          </button>
-                        ) : (
-                          <span className="material-symbols-outlined text-title-md text-on-surface-variant">
-                            visibility
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      {activeJob.status} ({activeJob.attempts}/
+                      {activeJob.maxAttempts})
+                    </span>
+                  </div>
+                  <span className="font-mono text-label-sm text-on-surface-variant">
+                    #{activeJob.jobCode} • {activeJob.jobType}
+                  </span>
+                </div>
+              </div>
+
+              {activeJob.status === 'FAILED' && (
+                <button
+                  type="button"
+                  onClick={() => void handleRetryOne(activeJob.id)}
+                  className="w-full py-2 px-space-md rounded-lg bg-primary-container text-on-primary-container hover:bg-primary font-label-lg text-label-lg font-bold flex items-center justify-center gap-space-xs transition-colors shadow-sm"
+                >
+                  <span className="material-symbols-outlined text-title-md">
+                    sync
+                  </span>
+                  <span>Re-run Demo Job</span>
+                </button>
+              )}
+
+              <div className="grid grid-cols-2 gap-space-sm p-space-sm rounded-lg bg-surface-container-low font-body-sm text-body-sm">
+                <div className="flex flex-col">
+                  <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
+                    Triggered By
+                  </span>
+                  <span className="font-medium text-on-surface truncate">
+                    {activeJob.triggeredBy}
+                  </span>
+                </div>
+                <div className="flex flex-col">
+                  <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
+                    Worker Host
+                  </span>
+                  <span className="font-mono text-on-surface truncate">
+                    {activeJob.workerHost}
+                  </span>
+                </div>
+                <div className="flex flex-col">
+                  <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
+                    Duration
+                  </span>
+                  <span className="font-mono text-on-surface">
+                    {activeJob.durationMs}ms
+                  </span>
+                </div>
+                <div className="flex flex-col">
+                  <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
+                    Error Code
+                  </span>
+                  <span className="font-mono font-semibold text-error truncate">
+                    {activeJob.errorCode || 'NONE (OK)'}
+                  </span>
+                </div>
+              </div>
+
+              {activeJob.errorMessage && (
+                <div className="flex items-start gap-space-xs p-space-sm rounded-lg bg-error-container text-on-error-container">
+                  <span className="material-symbols-outlined text-title-md text-error shrink-0 mt-0.5">
+                    error
+                  </span>
+                  <div className="flex flex-col text-label-sm font-label-sm">
+                    <span className="font-bold text-error">
+                      Worker Diagnostic Alert
+                    </span>
+                    <span>{activeJob.errorMessage}</span>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-col gap-1.5">
+                <span className="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">
+                  Payload &amp; Execution Trace
+                </span>
+                <pre className="bg-inverse-surface text-inverse-on-surface p-space-sm rounded-lg font-mono text-label-sm leading-relaxed overflow-x-auto">
+                  {JSON.stringify(activeJob.payload, null, 2)}
+                </pre>
+              </div>
+            </div>
+          )}
         </div>
-
-        {/* Right: Job Inspector Drawer */}
-        {activeJob && (
-          <div className="lg:col-span-4 bg-surface-container-lowest rounded-xl shadow-md p-space-md flex flex-col gap-space-md">
-            <div className="flex items-start justify-between">
-              <div className="flex flex-col gap-0.5">
-                <div className="flex items-center gap-space-xs">
-                  <span className="font-title-lg text-title-lg text-on-surface font-bold">
-                    Job Inspector
-                  </span>
-                  <span
-                    className={`px-1.5 py-0.5 rounded font-mono font-bold text-label-sm ${
-                      activeJob.status === 'FAILED'
-                        ? 'bg-error-container text-error'
-                        : 'bg-tertiary-fixed text-on-tertiary-fixed'
-                    }`}
-                  >
-                    {activeJob.status} ({activeJob.attempts}/
-                    {activeJob.maxAttempts})
-                  </span>
-                </div>
-                <span className="font-mono text-label-sm text-on-surface-variant">
-                  #{activeJob.jobCode} • {activeJob.jobType}
-                </span>
-              </div>
-            </div>
-
-            {activeJob.status === 'FAILED' && (
-              <button
-                type="button"
-                onClick={() => retryJob(activeJob.id)}
-                className="w-full py-2 px-space-md rounded-lg bg-primary-container text-on-primary-container hover:bg-primary font-label-lg text-label-lg font-bold flex items-center justify-center gap-space-xs transition-colors shadow-sm"
-              >
-                <span className="material-symbols-outlined text-title-md">
-                  sync
-                </span>
-                <span>Re-run Job Now</span>
-              </button>
-            )}
-
-            <div className="grid grid-cols-2 gap-space-sm p-space-sm rounded-lg bg-surface-container-low font-body-sm text-body-sm">
-              <div className="flex flex-col">
-                <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
-                  Triggered By
-                </span>
-                <span className="font-medium text-on-surface truncate">
-                  {activeJob.triggeredBy}
-                </span>
-              </div>
-              <div className="flex flex-col">
-                <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
-                  Worker Host
-                </span>
-                <span className="font-mono text-on-surface truncate">
-                  {activeJob.workerHost}
-                </span>
-              </div>
-              <div className="flex flex-col">
-                <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
-                  Duration
-                </span>
-                <span className="font-mono text-on-surface">
-                  {activeJob.durationMs}ms
-                </span>
-              </div>
-              <div className="flex flex-col">
-                <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
-                  Error Code
-                </span>
-                <span className="font-mono font-semibold text-error truncate">
-                  {activeJob.errorCode || 'NONE (OK)'}
-                </span>
-              </div>
-            </div>
-
-            {activeJob.errorMessage && (
-              <div className="flex items-start gap-space-xs p-space-sm rounded-lg bg-error-container text-on-error-container">
-                <span className="material-symbols-outlined text-title-md text-error shrink-0 mt-0.5">
-                  error
-                </span>
-                <div className="flex flex-col text-label-sm font-label-sm">
-                  <span className="font-bold text-error">
-                    Worker Diagnostic Alert
-                  </span>
-                  <span>{activeJob.errorMessage}</span>
-                </div>
-              </div>
-            )}
-
-            <div className="flex flex-col gap-1.5">
-              <span className="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">
-                Payload &amp; Execution Trace
-              </span>
-              <pre className="bg-inverse-surface text-inverse-on-surface p-space-sm rounded-lg font-mono text-label-sm leading-relaxed overflow-x-auto">
-                {JSON.stringify(activeJob.payload, null, 2)}
-              </pre>
-            </div>
-
-            {activeJob.ticketCode && (
-              <Link
-                href={`/tickets?selected=${activeJob.ticketCode}`}
-                className="inline-flex items-center gap-1 font-label-md text-label-md text-primary font-semibold hover:underline"
-              >
-                <span className="material-symbols-outlined text-title-md">
-                  open_in_new
-                </span>
-                <span>View Ticket #{activeJob.ticketCode}</span>
-              </Link>
-            )}
-          </div>
-        )}
-      </div>
+      )}
     </div>
   );
 }

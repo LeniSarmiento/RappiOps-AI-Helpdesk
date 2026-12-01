@@ -14,18 +14,32 @@ const NAV_ITEMS = [
   { href: '/logs', label: 'System Logs', icon: 'terminal' },
 ];
 
-const ROLE_LABELS: Record<UserRole, { name: string; title: string; initials: string }> = {
-  ADMIN: { name: 'Carlos Méndez', title: 'Ops Admin', initials: 'CM' },
-  SUPERVISOR: { name: 'Laura Pineda', title: 'SLA Supervisor', initials: 'LP' },
-  AGENT: { name: 'Valeria Rojas', title: 'Payments Tier 2', initials: 'VR' },
+const ROLE_LABELS: Record<
+  UserRole,
+  { name: string; title: string; initials: string }
+> = {
+  ADMIN: { name: 'Carlos Méndez', title: 'Ops Admin (Local)', initials: 'CM' },
+  SUPERVISOR: {
+    name: 'Laura Pineda',
+    title: 'SLA Supervisor (Local)',
+    initials: 'LP',
+  },
+  AGENT: {
+    name: 'Valeria Rojas',
+    title: 'Payments Tier 2 (Local)',
+    initials: 'VR',
+  },
 };
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const {
+    appMode,
+    setAppMode,
+    connection,
+    refreshTickets,
     tickets,
-    backendConnected,
     globalSearch,
     setGlobalSearch,
     currentRole,
@@ -42,9 +56,39 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const isRealHealthy =
+    connection.checked &&
+    connection.api === 'online' &&
+    connection.database === 'online';
+
+  const statusDotClass =
+    appMode === 'demo'
+      ? 'bg-amber-500'
+      : !connection.checked
+        ? 'bg-neutral-400 animate-pulse'
+        : isRealHealthy
+          ? 'bg-emerald-500'
+          : 'bg-error';
+
+  const statusLabel =
+    appMode === 'demo'
+      ? 'Modo Demo (Simulado)'
+      : !connection.checked
+        ? 'Verificando API...'
+        : connection.api === 'offline'
+          ? 'API: Offline'
+          : connection.database !== 'online'
+            ? 'API: Online • DB: Offline'
+            : 'API & DB: Online • Workers: No impl.';
+
+  const statusTooltip =
+    appMode === 'demo'
+      ? 'Modo Demo activo: los datos son locales en memoria y no se envían a PostgreSQL.'
+      : connection.errorMessage ||
+        'API NestJS y PostgreSQL conectados. Los workers asíncronos (BullMQ/SLA) aún no están implementados.';
+
   return (
     <div className="min-h-screen bg-surface font-body-md text-body-md text-on-surface">
-      {/* Overlay móvil */}
       {mobileOpen && (
         <div
           className="fixed inset-0 bg-black/30 z-40 lg:hidden"
@@ -52,7 +96,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         />
       )}
 
-      {/* Sidebar Lateral Fijo (idéntico a Stitch) */}
       <aside
         className={`fixed left-0 top-0 h-full w-60 bg-surface-container-lowest border-r border-surface-variant z-50 flex flex-col justify-between py-space-lg transition-transform duration-200 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
@@ -115,10 +158,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
         </div>
 
-        {/* Selector de Rol (RBAC Demo) */}
         <div className="px-space-md flex flex-col gap-space-xs">
           <label className="px-space-xs font-label-sm text-label-sm text-secondary uppercase tracking-wider">
-            Active Role (RBAC)
+            Rol local (sin autenticar)
           </label>
           <select
             value={currentRole}
@@ -146,9 +188,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      {/* Contenedor Principal */}
       <div className="lg:pl-60">
-        {/* Header Superior */}
         <header className="fixed top-0 left-0 lg:left-60 right-0 h-16 bg-surface-container-lowest border-b border-surface-variant z-30 px-space-md lg:px-space-lg flex items-center justify-between gap-space-md">
           <div className="flex items-center gap-space-sm flex-1 max-w-md">
             <button
@@ -174,26 +214,59 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-space-sm sm:gap-space-md">
+          <div className="flex items-center gap-space-xs sm:gap-space-sm">
+            {/* Selector explícito Modo Real / Modo Demo */}
             <div
-              title={
-                backendConnected
-                  ? 'Conectado a NestJS en http://localhost:4000/api'
-                  : 'Modo interactivo local (conéctalo encendiendo el backend NestJS en puerto 4000)'
-              }
-              className="hidden sm:flex items-center gap-space-xs px-space-sm py-space-xs rounded-full bg-surface-container-low border border-surface-variant font-label-md text-label-md text-on-surface"
+              className="flex items-center bg-surface-container-low p-0.5 rounded-lg border border-surface-variant"
+              role="group"
+              aria-label="Modo de operación"
             >
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  backendConnected
-                    ? 'bg-emerald-500 animate-pulse'
-                    : 'bg-tertiary-container'
+              <button
+                type="button"
+                onClick={() => setAppMode('real')}
+                className={`px-2.5 py-1 rounded-md font-label-sm text-label-sm transition-colors ${
+                  appMode === 'real'
+                    ? 'bg-primary-container text-on-primary-container font-bold shadow-sm'
+                    : 'text-on-surface-variant hover:text-on-surface'
                 }`}
-              />
-              <span>
-                {backendConnected ? 'Workers & API: Live' : 'Workers: Demo Mode'}
-              </span>
+              >
+                Real
+              </button>
+              <button
+                type="button"
+                onClick={() => setAppMode('demo')}
+                className={`px-2.5 py-1 rounded-md font-label-sm text-label-sm transition-colors ${
+                  appMode === 'demo'
+                    ? 'bg-amber-500 text-white font-bold shadow-sm'
+                    : 'text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                Demo
+              </button>
             </div>
+
+            {/* Estado real de API, PostgreSQL y Workers */}
+            <button
+              type="button"
+              onClick={() => {
+                if (appMode === 'real') {
+                  void refreshTickets();
+                }
+              }}
+              title={statusTooltip}
+              className={`hidden md:flex items-center gap-space-xs px-space-sm py-space-xs rounded-full border font-label-sm text-label-sm transition-colors ${
+                appMode === 'demo'
+                  ? 'bg-amber-50 border-amber-300 text-amber-900 cursor-default'
+                  : !connection.checked
+                    ? 'bg-surface-container-low border-surface-variant text-on-surface'
+                    : isRealHealthy
+                      ? 'bg-surface-container-low border-surface-variant text-on-surface hover:bg-surface-container'
+                      : 'bg-error-container border-error text-on-error-container hover:opacity-90'
+              }`}
+            >
+              <span className={`w-2 h-2 rounded-full ${statusDotClass}`} />
+              <span>{statusLabel}</span>
+            </button>
 
             <Link
               href="/submit?tab=web"
@@ -202,7 +275,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span className="material-symbols-outlined text-title-md">
                 add
               </span>
-              <span>New Ticket</span>
+              <span className="hidden sm:inline">New Ticket</span>
             </Link>
 
             <div className="w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center font-label-md text-label-md font-bold">
@@ -212,6 +285,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         <main className="relative pt-16 bg-surface min-h-screen w-full px-space-md lg:px-space-lg">
+          {appMode === 'demo' && (
+            <div className="mt-space-sm px-space-md py-2 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 flex flex-wrap items-center justify-between gap-2 font-label-md text-label-md">
+              <span>
+                <strong>Modo Demo activo:</strong> Estás explorando datos simulados
+                en memoria. Ningún cambio aquí se persiste en PostgreSQL.
+              </span>
+              <button
+                type="button"
+                onClick={() => setAppMode('real')}
+                className="px-2.5 py-1 rounded bg-amber-600 text-white font-semibold hover:bg-amber-700 transition-colors"
+              >
+                Volver a Modo Real
+              </button>
+            </div>
+          )}
           {children}
         </main>
       </div>

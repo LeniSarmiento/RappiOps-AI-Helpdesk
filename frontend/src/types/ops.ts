@@ -1,15 +1,48 @@
+export type AppMode = 'real' | 'demo';
 export type UserRole = 'ADMIN' | 'SUPERVISOR' | 'AGENT';
 export type TicketStatus = 'NEW' | 'ASSIGNED' | 'ESCALATED' | 'RESOLVED';
 export type TicketPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
-export type TicketCategory = 'PAYMENTS' | 'LOGISTICS' | 'APP_BUG' | 'FRAUD' | 'GENERAL';
+export type TicketCategory =
+  | 'PAYMENTS'
+  | 'LOGISTICS'
+  | 'APP_BUG'
+  | 'FRAUD'
+  | 'GENERAL';
 export type TicketSource = 'WEB_FORM' | 'WEBHOOK';
 export type JobStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'RETRYING';
+
+export type TicketSlaStatus =
+  | 'UNCONFIGURED'
+  | 'RUNNING'
+  | 'RESPONDED'
+  | 'OVERDUE'
+  | 'RESOLVED';
+
+export interface SystemHealthResponse {
+  service: string;
+  status: 'ok' | 'degraded';
+  check: 'readiness' | 'liveness';
+  api: 'online';
+  database?: 'online' | 'offline';
+  workers?: 'not_implemented' | 'online' | 'offline';
+  timestamp: string;
+}
+
+export interface SystemConnectionState {
+  checked: boolean;
+  api: 'online' | 'offline';
+  database: 'online' | 'offline' | 'unknown';
+  workers: 'not_implemented' | 'online' | 'offline';
+  lastCheckedAt: string | null;
+  errorMessage: string | null;
+}
 
 export interface TicketMessageItem {
   id: string;
   senderName: string;
   senderRoleLabel?: string;
   senderType: 'MERCHANT' | 'AGENT' | 'SYSTEM';
+  authenticated?: boolean;
   body: string;
   payloadSnapshot?: Record<string, unknown>;
   createdAt: string;
@@ -26,28 +59,33 @@ export interface TicketTimelineEvent {
 
 export interface TicketItem {
   id: string;
-  code: string; // Ej: "TK-2041"
+  code: string;
   externalEventId?: string | null;
   title: string;
   description: string;
   merchantName: string;
-  merchantEmail?: string;
+  merchantEmail?: string | null;
   source: TicketSource;
   status: TicketStatus;
   priority: TicketPriority;
   category: TicketCategory;
   aiClassified: boolean;
-  aiConfidence: number; // 0 a 1 (ej: 0.98)
-  aiSuggestedReply: string;
-  slaSecondsLeft: number;
+  aiConfidence: number | null;
+  aiSuggestedReply: string | null;
+  slaStatus: TicketSlaStatus;
+  slaSecondsLeft: number | null;
   slaBreached: boolean;
-  assignedAgentName: string;
-  assignedAgentInitials: string;
-  assignedAgentTier: string;
-  accountManager: string;
-  webhookEndpoint?: string;
+  slaDeadline: string | null;
+  firstRespondedAt: string | null;
+  resolvedAt: string | null;
+  assignedAgentName: string | null;
+  assignedAgentInitials: string | null;
+  assignedAgentTier: string | null;
+  accountManager: string | null;
+  webhookEndpoint?: string | null;
   createdAtLabel: string;
   createdAt: string;
+  updatedAt?: string;
   messages: TicketMessageItem[];
   timelineEvents: TicketTimelineEvent[];
 }
@@ -58,7 +96,6 @@ export interface AutomationConfigData {
   leastLoadedRouting: boolean;
   autoEscalateSla: boolean;
   outboundWebhookUrl: string;
-  webhookSecret: string;
   events: {
     ticketCreated: boolean;
     ticketSlaWarning: boolean;
@@ -81,7 +118,7 @@ export interface SlaPolicyItem {
 
 export interface JobLogItem {
   id: string;
-  jobCode: string; // Ej: "JOB-88412"
+  jobCode: string;
   jobType: 'process-ticket' | 'sla-check' | 'notify-slack' | 'ai-triage';
   ticketCode: string | null;
   status: JobStatus;
